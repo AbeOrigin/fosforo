@@ -103,3 +103,70 @@ Consecuencias de diseño:
   es público.
 - La Data API devuelve **401** donde el spec esperaba 403 o 404. Si el SSR pasa respuestas de la Data API
   tal cual, hay que traducir los códigos. Esto se decide en la Fase 3.
+
+## 0.3 SDK y adaptador de Astro — verificado (2026-12-19)
+
+Con un `package.json` presente, `local init --type fullstack` instala cuatro paquetes (todos en 1.0.0):
+`@aws-amplifygen3/backend-client-js`, `auth-js`, `postgrest-js` y `db-js`. También agrega a `amplify.jsonc`
+un bloque `deploy` con `npm ci`, `npm run build` y `output_directory: dist`. **No instala el adaptador
+de Astro**: existe en npm como `@aws-amplifygen3/adapter-astro` 1.0.1 (peer `astro >=5`; la app de
+prueba tiene Astro 7.5.2). Los READMEs no dicen nada: la documentación está en los `.d.ts`.
+
+| Paquete | Para qué |
+|---|---|
+| `backend-client-js` | `createClient(url, publishableKey)` o `createClientFromEnv()`, que lee `AMPLIFY_BACKEND_URL` y `AMPLIFY_BACKEND_PUBLISHABLE_KEY`. Expone `.from()` y `.rpc()` (estilo supabase-js, por encima de `@supabase/postgrest-js`) y `.auth`. El mismo cliente es `anon` antes del login y `authenticated` después |
+| `auth-js` | Better Auth del lado del cliente (`signUp.email`, `signIn.email`, `getSession`). Del lado del servidor: `createServerAuth` lee la sesión de las cookies del request (para el SSR) y `createServerAdmin` administra usuarios como `service_role` (listar, borrar, banear, revocar sesiones) |
+| `postgrest-js` | El query builder |
+| `db-js` | Credenciales cortas de Postgres para un driver directo (`pg` o `postgres.js`). Es el camino del plan B si alguna vez hace falta salir de la Data API |
+
+- `service_role` desde el servidor: `createClient(url, { awsCredentialsProvider })`, con SigV4 y sin key.
+  En local firma con credenciales de mentira.
+- Modos de sesión: `cookie` (backend en el mismo host) o `token` (en otro host, por header). En Node
+  conviene `authMode: 'token'` con `sessionStore: 'memory'`.
+- `auth.locale` hace que los mails y los errores de auth salgan en `es` o `en`. Sirve para el bilingüe.
+
+## 0.5 Better Auth — verificado en local (2026-12-19)
+
+Probado de dos formas: con el SDK desde Node, registrando cada request HTTP, y a mano con `curl`,
+como lo va a hacer Ultraman.
+
+**Flujo HTTP para los pipelines** (todos los requests llevan `apikey: <publishable key>`):
+1. `POST /auth/sign-up/email` `{email, password, name}` → 200 con `{token, user}` y
+   `set-cookie: amplifygen3.session_token=...` (7 días, HttpOnly). Entra directo: `autoSignIn` viene en true.
+2. `POST /auth/sign-in/email` `{email, password}` → igual que el paso 1.
+3. `GET /auth/token` con la sesión en `Cookie: amplifygen3.session_token=...` o en el header
+   `x-amplifygen3-session: amplifygen3.session_token=...` → `{ "token": "<JWT>" }`. No necesita `Origin`.
+4. `Authorization: Bearer <JWT>` junto con la `apikey` en `/rest/*` → rol `authenticated`.
+
+**El JWT:** ES256, dura **15 min** (900 s). Claims: `sub`, `email`, `email_verified`, `name`, `role`
+(`authenticated`), `sid`, `iss`, `aud` (la URL del backend), `iat` y `exp`.
+→ **Plan A: hay token Bearer.** Ultraman puede extraer `token` del JSON del paso 3 y no necesita la cookie.
+Hay que ver si Ultraman sabe extraer un valor de `set-cookie` o del body del paso 1; si no, se anota en findings.
+
+**RLS:** con el Bearer, `auth.uid()` devuelve el `id` del usuario de Better Auth y `current_user` es
+`authenticated`. → **Plan A: RLS ve directamente al usuario** con `owner_id text default auth.uid()`.
+
+**Errores:**
+- Bearer sin `apikey` → 401 `invalid_credential`.
+- Bearer inválido → 401 `bearer token not accepted`.
+- `Authorization: Bearer ` vacío → se trata como `anon`.
+
+**Diferencias del entorno local** (la nube no se probó):
+- Después de `POST /auth/sign-out`, **el JWT sigue sirviendo en local** hasta que vence. Según los tipos
+  del SDK, el backend desplegado lo rechaza cuando la sesión deja de existir.
+- El rate limit de los endpoints de auth está **apagado en local** y **prendido en la nube** (dice el schema).
+  Los pipelines que crean usuarios en preview lo van a sentir.
+
+**Mails** (config en `auth-config.schema.json` del CLI):
+- Por defecto **no se manda ningún mail**: `emailVerified: false`, y se puede iniciar sesión igual.
+  Mailpit quedó con 0 mensajes.
+- `emailAndPassword.requireEmailVerification: true` obliga a verificar antes de iniciar sesión y manda el
+  mail en el registro. `emailVerification.sendOnSignUp` y `sendOnSignIn` lo controlan por separado.
+- `platform.customEmail.smtp` es para usar un proveedor propio, y es opcional. Eso sugiere que la nube
+  tiene un remitente propio de la plataforma. **Sin verificar**, y sin datos de su cuota.
+- También están disponibles magic link, email OTP, passkeys, 2FA, OAuth (GitHub y genéricos) y páginas
+  de login hospedadas (`platform.hostedUi`, apagadas por defecto).
+
+Para decidir con el dueño: ¿exigimos verificar el mail? Si sí, los pipelines tienen que leer el mail de
+Mailpit (`GET :8025/api/v1/messages`) y seguir el link. Hay que ver si Ultraman puede encadenar eso.
+Si no, se usa `createServerAdmin` o se deja sin verificación.
