@@ -1,0 +1,12 @@
+name: spike fails
+description: "U7: el after exige 2 reveals, hay 1; el assert falla pero la corrida sale con exit 0"
+before: { block: seed }
+after: { block: verify, with: { expected: 2 } }
+scenarios:
+  - pipeline: reveal once
+    stages:
+      - { rate: 100, for: 0s }
+      - { rate: 100, for: 1s }
+    maxUsers: 100
+thresholds:
+  failedIterations: 0

@@ -1,0 +1,15 @@
+name: seed
+description: crea un secreto de una sola lectura y exporta su id
+host: "{{env.api}}"
+steps:
+  - request: create
+    method: POST
+    path: /secrets
+    auth: none
+  - assert: status
+    of: $create
+    equals: 201
+  - extract: secret_id
+    from: $create
+    path: $.id
+exports: [secret_id]

@@ -1,0 +1,12 @@
+name: spike template
+description: "U8: el after recibe secret_id con {{secret_id}} explícito y le llega vacío"
+before: { block: seed }
+after: { block: verify, with: { secret_id: "{{secret_id}}", expected: 1 } }
+scenarios:
+  - pipeline: reveal once
+    stages:
+      - { rate: 100, for: 0s }
+      - { rate: 100, for: 1s }
+    maxUsers: 100
+thresholds:
+  failedIterations: 0

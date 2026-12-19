@@ -15,6 +15,9 @@ con **1.12.0** el 19/12/2026, con el mismo resultado (CLI de la app de escritori
 | U7 | Load | Un assert que falla en el bloque `after` no hace fallar la corrida | abierto |
 | U8 | Load | En `after.with`, `{{secret_id}}` (export del `before`) llega vacío | abierto |
 
+Repro autónomo de U1, U2, U5, U7 y U8 (servidor Node sin dependencias, sin Amplify):
+[`ultraman-repro/spike-after/`](ultraman-repro/spike-after/README.md).
+
 ---
 
 ### U1 — Assert de status contra un conjunto

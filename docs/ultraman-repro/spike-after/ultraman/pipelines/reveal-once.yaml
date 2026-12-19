@@ -1,0 +1,9 @@
+name: reveal once
+description: intenta revelar el secreto que creó el before; lo correcto es 200 la primera vez y 410 las demás
+inputs: [secret_id]
+host: "{{env.api}}"
+steps:
+  - request: reveal
+    method: POST
+    path: /secrets/{{secret_id}}/reveal
+    auth: none

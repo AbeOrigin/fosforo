@@ -1,0 +1,20 @@
+name: verify
+description: le pregunta al servidor cuántos reveals salieron bien; tiene que ser `expected` y la fila no existir
+inputs: [secret_id, expected]
+host: "{{env.api}}"
+steps:
+  - request: audit
+    method: GET
+    path: /audit/{{secret_id}}
+    auth: none
+  - assert: status
+    of: $audit
+    equals: 200
+  - assert: equals
+    of: $audit
+    path: $.reveals
+    equals: "{{expected}}"
+  - assert: equals
+    of: $audit
+    path: $.row_exists
+    equals: false
