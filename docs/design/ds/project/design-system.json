@@ -1,0 +1,22 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {"v": 1, "at": "2026-12-19T19:28:21Z"},
+  "title": "Fósforo",
+  "namespace": "Fosforo",
+  "libraries": [],
+  "sections": {},
+  "groups": ["Logos", "Texturas"],
+  "assetGroups": {
+    "Logos": {"name": "Logos", "tile": "l", "order": ["fosforo-noche.svg", "fosforo-dia.svg"], "files": {
+      "fosforo-noche.svg": {"name": "fosforo-noche.svg", "blob": "cd5578330c40572d1578b6caff9234d9", "size": 1580, "type": "image/svg+xml"},
+      "fosforo-dia.svg": {"name": "fosforo-dia.svg", "blob": "71496f292873cfc62bfc1601bfd0fab4", "size": 1580, "type": "image/svg+xml"}
+    }},
+    "Texturas": {"name": "Texturas", "tile": "m", "order": ["grano.svg"], "files": {
+      "grano.svg": {"name": "grano.svg", "blob": "5d39ebad663debc52cb625d04e4c9437", "size": 341, "type": "image/svg+xml"}
+    }}
+  },
+  "blobs": {},
+  "docs": {"readme": "project/README.md", "sections": []},
+  "lastChange": {"by": "Abraham Kazerian", "at": "2026-12-19T19:28:21Z", "via": "Claude Code", "note": "Primera versión: temas Noche y Día, degradé llama, grano, logotipo C2, Atkinson Hyperlegible"}
+}

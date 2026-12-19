@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideas de estilo Fósforo</title>
+<meta name="claude:search" content="Segunda ronda de ideas de estilo para Fósforo, una app de secretos de un solo uso. Combina papel blanco, una versión de noche, un logotipo geométrico donde la Ó es la cabeza de un fósforo, degradés con grano y la letra Atkinson Hyperlegible. Se elige una opción por pregunta y se copia el resumen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --blanco:#FDFDFD;--tinta:#010103;--noche:#0B1A28;--noche2:#13283B;--nieve:#E6EAEC;
+  --cobalto:#0263A2;--cielo:#7DB8F0;--ambar:#FAAF51;--fosforo:#ED913D;--cobre:#A36E40;--cancha:#47A55E;
+  --bg:light-dark(var(--blanco),var(--noche));
+  --ink:light-dark(var(--tinta),var(--nieve));
+  --soft:light-dark(#3E4A50,#AEB9BF);
+  --panel:light-dark(#EEF1F2,var(--noche2));
+  --line:light-dark(#B9C3C7,#3C5468);
+  --sel:light-dark(var(--cobalto),var(--ambar));
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --glow-n:radial-gradient(75% 85% at 72% 18%,#FAAF51 0%,#ED913D 22%,rgba(2,99,162,.75) 55%,#0B1A28 85%);
+  --glow-d:radial-gradient(85% 95% at 75% 10%,#FAAF51 0%,#ED913D 35%,#0263A2 95%);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:8px}
+h3{font-size:19px}
+p{margin:.4em 0 0;max-width:68ch}
+.lead{color:var(--soft);font-size:18px}
+.small{font-size:14px;color:var(--soft)}
+.g{position:relative;isolation:isolate}
+.g::after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:var(--gr,.25);mix-blend-mode:overlay;pointer-events:none;z-index:3}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:20px}
+.opt{background:var(--panel);border:2px solid transparent;padding:16px;display:flex;flex-direction:column;gap:12px}
+.opt[data-on=true]{border-color:var(--sel)}
+.art{display:grid;place-items:center;min-height:150px;padding:14px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--fosforo);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.done{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:0;list-style:none}
+.done li{background:var(--panel);padding:6px 12px;font-size:15px}
+
+/* Hero: el fósforo encendido en la noche */
+.hero{background:var(--glow-n);color:var(--nieve);min-height:min(78vh,620px);display:flex;align-items:flex-end}
+.hero .wrap{width:100%;display:grid;gap:24px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}
+.hero p{color:#D5DDE2}
+.hero h1{color:var(--nieve)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+
+/* Pantallas */
+.duo{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:20px}
+.scr{padding:10px;background:var(--cancha)}
+.scr .in{border:3px solid var(--fosforo);padding:18px;min-height:400px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.scr.day .in{background:var(--blanco);color:var(--tinta)}
+.scr.night{background:#071320}
+.scr.night .in{background:var(--noche);color:var(--nieve)}
+.scr.glow-page.night .in{background:var(--glow-n)}
+.scr .bar{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;margin:-18px -18px 0;padding:14px 18px}
+.scr.glow-head.night .bar{background:radial-gradient(90% 160% at 85% 0%,#FAAF51,#ED913D 35%,rgba(2,99,162,.6) 70%,#0B1A28)}
+.scr.glow-head.day .bar{background:radial-gradient(90% 160% at 85% 0%,#FAAF51,#ED913D 45%,#F6C98A 80%,#FDFDFD)}
+.scr .bar svg{width:130px;height:auto}
+.scr .langs{font-size:14px;font-weight:700}
+.scr label{position:relative;z-index:1;font-weight:700}
+.scr textarea{font:16px/1.5 "Atkinson Hyperlegible Mono",monospace;width:100%;min-height:96px;border:2px solid currentColor;padding:10px;resize:vertical;position:relative;z-index:1}
+.scr.day textarea,.scr.day select{background:var(--blanco);color:var(--tinta)}
+.scr.night textarea,.scr.night select{background:#06111C;color:var(--nieve);border-color:#8FA3B2}
+.scr .ctrls{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.scr select{font:inherit;font-size:16px;min-height:44px;border:2px solid currentColor;padding:0 8px}
+.scr .go{position:relative;z-index:1}
+.scr.day .go{background:var(--cobalto);color:var(--blanco);border-color:var(--cobalto)}
+.scr.night .go{background:var(--ambar);color:var(--tinta);border-color:var(--ambar)}
+.scr .note{position:relative;z-index:1;font-size:14px;margin:0}
+.reveal{display:grid;place-items:center;flex:1;position:relative;z-index:1}
+.stick{position:absolute;left:-12%;bottom:-4%;width:80%;height:22px;background:var(--fosforo);transform-origin:left center;transform:rotate(-38deg)}
+.ball{position:relative;z-index:1;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#E7A160,#A36E40 55%,#6E4824);color:var(--blanco);border:0;font-size:22px;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.scr.glow-reveal .reveal::before{content:"";position:absolute;inset:-30%;background:radial-gradient(closest-side,rgba(250,175,81,.95),rgba(237,145,61,.6) 40%,rgba(2,99,162,.25) 70%,transparent)}
+.scr .meta{position:relative;z-index:1;font-size:15px;margin:0}
+
+/* Contraste */
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.chip{display:inline-block;padding:4px 10px;font-weight:700}
+.ok{color:light-dark(#1F6B33,#9BD3A6);font-weight:700}.no{color:light-dark(#9B2F12,#FFB59A);font-weight:700}
+.scroll{overflow-x:auto}
+
+/* Resumen */
+.sum{background:var(--noche);color:var(--nieve)}
+.sum pre{white-space:pre-wrap;font:16px/1.5 "Atkinson Hyperlegible Mono",monospace;background:#06111C;padding:14px;margin:14px 0}
+.sum textarea{width:100%;min-height:90px;font:16px/1.5 "Atkinson Hyperlegible Next",sans-serif;padding:10px;border:2px solid var(--nieve);background:#06111C;color:var(--nieve)}
+.sum button{border-color:var(--nieve);color:var(--nieve)}
+.sum .copy{background:var(--ambar);color:var(--tinta);border-color:var(--ambar)}
+.sum label{font-weight:700;display:block;margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<header class="hero band g" style="--gr:.35">
+  <div class="wrap">
+    <div id="heroMark"></div>
+    <div>
+      <h1>Un fósforo encendido en la noche</h1>
+      <p>Eso sale de juntar tus elecciones: la noche como fondo, el degradé con grano como la luz de la llama, la Ó como cabeza del fósforo. De día, el mismo sistema sobre papel blanco.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Lo que elegiste en la primera ronda</h2>
+    <ul class="done">
+      <li>Papel blanco #FDFDFD</li><li>Logotipo C · Fósforo encendido</li><li>Degradé con grano</li><li>Atkinson Hyperlegible</li><li>Versión de noche</li>
+    </ul>
+    <div class="duo">
+      <div><div class="scr night glow-reveal" data-view="reveal"></div><p class="small">Noche: revelar</p></div>
+      <div><div class="scr day glow-reveal" data-view="reveal"></div><p class="small">Día: revelar</p></div>
+      <div><div class="scr night glow-head" data-view="create"></div><p class="small">Noche: crear</p></div>
+      <div><div class="scr day glow-head" data-view="create"></div><p class="small">Día: crear</p></div>
+    </div>
+    <p class="small">Los secretos de los bocetos son de ejemplo.</p>
+  </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>¿Cuál es el tema principal?</h2>
+    <p class="lead">Elegiste la versión de noche y también papel blanco. Falta decidir cuál manda.</p>
+    <div class="grid" data-q="tema">
+      <div class="opt" data-v="Sigue al sistema: día y noche"><div class="art" style="background:linear-gradient(90deg,var(--blanco) 50%,var(--noche) 50%)"></div><div class="row"><h3>Sigue al sistema</h3><button>Elegir</button></div><p class="small">Cada persona ve el tema de su teléfono o compu. Hay que cuidar los dos por igual.</p></div>
+      <div class="opt" data-v="Noche siempre"><div class="art" style="background:var(--noche)"></div><div class="row"><h3>Noche siempre</h3><button>Elegir</button></div><p class="small">Un solo tema, más identidad y la mitad de trabajo. El blanco queda para los campos de texto.</p></div>
+      <div class="opt" data-v="Noche por defecto, día a elección"><div class="art" style="background:linear-gradient(90deg,var(--noche) 75%,var(--blanco) 75%)"></div><div class="row"><h3>Noche por defecto</h3><button>Elegir</button></div><p class="small">Arranca de noche y un botón pasa a día. Suma un poco de JS y una cookie.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>¿Dónde va el degradé?</h2>
+    <p class="lead">El degradé es la luz de la llama. Si está en todos lados deja de decir algo.</p>
+    <div class="grid" data-q="degrade">
+      <div class="opt" data-v="Degradé solo al revelar"><div class="scr night glow-reveal" data-view="reveal"></div><div class="row"><h3>Solo al revelar</h3><button>Elegir</button></div><p class="small">El fósforo se enciende cuando se abre el secreto. El resto de la app queda sobria.</p></div>
+      <div class="opt" data-v="Degradé en la barra del logo"><div class="scr night glow-head" data-view="create"></div><div class="row"><h3>En la barra del logo</h3><button>Elegir</button></div><p class="small">Siempre visible arriba, como marca. Fácil de repetir en todas las pantallas.</p></div>
+      <div class="opt" data-v="Degradé en todo el fondo"><div class="scr night glow-page" data-view="create"></div><div class="row"><h3>Todo el fondo</h3><button>Elegir</button></div><p class="small">Lo más parecido a Dribbble. Hay que poner los campos sobre paneles para que se lean.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>Ajuste del logotipo C</h2>
+    <p class="lead">La misma idea, tres terminaciones. Se muestran de noche y de día.</p>
+    <div class="grid" data-q="logo" id="logos"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Contraste de los dos temas</h2>
+    <p class="lead">Calculado con la fórmula de WCAG. Mínimo 4,5 para texto chico y 3 para texto grande o bordes.</p>
+    <div class="scroll"><table id="contrast"><thead><tr><th>Muestra</th><th>Tema</th><th>Contraste</th><th>Uso</th></tr></thead><tbody></tbody></table></div>
+    <p class="small">De noche, el cobalto del afiche no se lee sobre el fondo: los links pasan a cielo (#7DB8F0) y el botón principal a ámbar con tinta.</p>
+  </div>
+</section>
+
+<section class="band sum">
+  <div class="wrap">
+    <h2>Tu elección</h2>
+    <pre id="out">Todavía no elegiste nada.</pre>
+    <label for="notes">Comentarios</label>
+    <textarea id="notes" placeholder="Qué cambiarías, qué mezclarías…"></textarea>
+    <div class="row" style="margin-top:12px;justify-content:flex-start"><button class="copy" id="copy">Copiar resumen</button><span id="copied" class="small" style="color:var(--nieve)" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<script>
+{
+const C={blanco:'#FDFDFD',tinta:'#010103',noche:'#0B1A28',noche2:'#13283B',nieve:'#E6EAEC',cobalto:'#0263A2',cielo:'#7DB8F0',ambar:'#FAAF51',fosforo:'#ED913D',cobre:'#A36E40',cancha:'#47A55E'};
+
+/* Logotipo: letras geométricas en SVG. head: flat|glow, stick: corto|largo */
+const W={F:60,O:90,S:70,R:70},SEQ=['F','O','S','F','O','R','O'],GAP=14;
+let uid=0;
+function wordmark(o={}){
+  const ink=o.ink||C.tinta,acc=C.fosforo,id='w'+(uid++);
+  const long=o.stick==='largo';
+  let x=0,s='',cuts='',fills='',extra='';
+  SEQ.forEach((ch,i)=>{
+    const w=W[ch],cx=x+w/2;
+    if(ch==='F'){s+=`<path d="M${x+9} 0V100"/><path d="M${x} 9H${x+60}"/><path d="M${x} 50H${x+48}"/>`;cuts+=`<rect x="${x+18}" y="-2" width="4" height="62"/>`}
+    if(ch==='O'){
+      if(i===1){
+        const fill=o.head==='glow'?`url(#${id}g)`:C.cobre;
+        fills+=`<circle cx="${cx}" cy="50" r="50" fill="${fill}"/>`;
+        extra+=long?`<path d="M${cx+30} 12 L${cx+190} -62" stroke="${acc}" stroke-width="13"/>`:`<path d="M${cx+30} 12 L${cx+96} -40" stroke="${acc}" stroke-width="13"/>`;
+      }else{s+=`<circle cx="${cx}" cy="50" r="41"/>`;cuts+=`<rect x="${cx-2}" y="-2" width="4" height="22"/><rect x="${cx-2}" y="80" width="4" height="22"/>`}
+    }
+    if(ch==='S'){s+=`<path d="M${x+64} 9H${x+30}A20.5 20.5 0 0 0 ${x+30} 50H${x+40}A20.5 20.5 0 0 1 ${x+40} 91H${x+6}"/>`;cuts+=`<rect x="${x+33}" y="40" width="4" height="20"/>`}
+    if(ch==='R'){s+=`<path d="M${x+9} 0V100"/><path d="M${x+9} 9H${x+40}A20.5 20.5 0 0 1 ${x+40} 50H${x+9}"/><path d="M${x+34} 50L${x+64} 100"/>`;cuts+=`<rect x="${x+18}" y="-2" width="4" height="62"/>`}
+    x+=w+GAP;
+  });
+  const top=long?-70:-46;
+  return `<svg viewBox="-4 ${top} ${x-GAP+40} ${106-top}" role="img" aria-label="Fósforo" style="width:100%;height:auto;max-width:${o.max||520}px">
+  <defs><radialGradient id="${id}g" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFE0A6"/><stop offset=".35" stop-color="#FAAF51"/><stop offset=".7" stop-color="#ED913D"/><stop offset="1" stop-color="#A36E40"/></radialGradient>
+  <mask id="${id}m"><rect x="-10" y="-80" width="800" height="200" fill="#fff"/><g fill="#000">${cuts}</g></mask></defs>
+  <g mask="url(#${id}m)"><g fill="none" stroke="${ink}" stroke-width="18">${s}</g>${fills}</g><g fill="none">${extra}</g></svg>`;
+}
+const LOGOS=[
+  {v:'C1 · Como estaba',head:'flat',stick:'corto',d:'Pelota de cobre plana y palo corto. Lo más fiel al afiche.'},
+  {v:'C2 · Cabeza encendida',head:'glow',stick:'corto',d:'La pelota toma el degradé del fuego. Une el logo con la textura elegida.'},
+  {v:'C3 · Palo largo',head:'glow',stick:'largo',d:'El palo cruza por encima de las letras como la barra diagonal del afiche.'}
+];
+document.getElementById('logos').innerHTML=LOGOS.map(l=>`<div class="opt" data-v="Logotipo ${l.v}"><div class="art g" style="--gr:.2;background:${C.noche}">${wordmark({head:l.head,stick:l.stick,ink:C.nieve})}</div><div class="art" style="background:${C.blanco}">${wordmark({head:l.head,stick:l.stick})}</div><div class="row"><h3>${l.v}</h3><button>Elegir</button></div><p class="small">${l.d}</p></div>`).join('');
+document.getElementById('heroMark').innerHTML=wordmark({head:'glow',ink:C.nieve,max:640});
+
+/* Pantallas de ejemplo */
+const VIEWS={
+  create:n=>`<label for="s${n}">Tu secreto</label><textarea id="s${n}" spellcheck="false">DB_PASSWORD=Ol0-l1Ix#29</textarea><div class="ctrls"><select id="s${n}r" aria-label="Lecturas"><option>1 lectura</option><option>3 lecturas</option></select><select id="s${n}e" aria-label="Vence"><option>Vence en 24 h</option><option>Vence en 1 h</option></select></div><button class="go">Crear link</button><p class="note">Se cifra en tu navegador. Nadie más ve el texto.</p>`,
+  reveal:()=>`<div class="reveal"><div class="stick"></div><button class="ball">Revelar</button></div><p class="meta">Se puede leer 1 vez. Vence en 23 h.</p>`
+};
+document.querySelectorAll('.scr').forEach((e,n)=>{
+  const night=e.classList.contains('night');
+  e.innerHTML=`<div class="in g" style="--gr:.22"><div class="bar"><span>${wordmark({head:'glow',ink:night?C.nieve:C.tinta,max:130})}</span><span class="langs">es · en</span></div>${VIEWS[e.dataset.view](n)}</div>`;
+});
+
+/* Contraste */
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const PAIRS=[
+  ['Texto','tinta','blanco','Día','Texto general'],['Link','cobalto','blanco','Día','Links'],['Crear link','blanco','cobalto','Día','Botón principal'],['Revelar','blanco','cobre','Día y noche','Botón revelar (texto grande)'],['Aviso','tinta','ambar','Día y noche','Avisos'],
+  ['Texto','nieve','noche','Noche','Texto general'],['Texto','nieve','noche2','Noche','Texto sobre paneles'],['Link','cielo','noche','Noche','Links'],['Crear link','tinta','ambar','Noche','Botón principal'],['Link','cobalto','noche','Noche','Cobalto como texto'],['Acento','fosforo','noche','Noche','Naranja como texto']
+];
+document.querySelector('#contrast tbody').innerHTML=PAIRS.map(([l,t,b,th,u])=>{const r=ratio(C[t],C[b]);const ok=r>=4.5?'<span class="ok">pasa</span>':r>=3?'<span class="ok">solo grande</span>':'<span class="no">no pasa</span>';return `<tr><td><span class="chip" style="background:${C[b]};color:${C[t]}">${l}</span></td><td>${th}</td><td>${r.toFixed(1).replace('.',',')} · ${ok}</td><td>${u}</td></tr>`}).join('');
+
+/* Elecciones */
+let pick={};try{pick=JSON.parse(localStorage.getItem('fosforo-ideas-2')||'{}')}catch{}
+const out=document.getElementById('out'),notes=document.getElementById('notes');
+const LABEL={tema:'Tema',degrade:'Degradé',logo:'Logotipo'};
+function render(){
+  document.querySelectorAll('[data-q]').forEach(g=>g.querySelectorAll('.opt').forEach(o=>{const on=pick[g.dataset.q]===o.dataset.v;o.dataset.on=on;const b=o.querySelector('.row button');b.setAttribute('aria-pressed',on);b.textContent=on?'Elegida':'Elegir'}));
+  const lines=Object.keys(LABEL).filter(k=>pick[k]).map(k=>`${LABEL[k]}: ${pick[k]}`);
+  if(notes.value.trim())lines.push('Comentarios: '+notes.value.trim());
+  out.textContent=lines.length?lines.join('\n'):'Todavía no elegiste nada.';
+}
+document.querySelectorAll('[data-q]').forEach(g=>g.addEventListener('click',e=>{
+  const b=e.target.closest('.row button');if(!b)return;
+  const v=b.closest('.opt').dataset.v,q=g.dataset.q;
+  pick[q]=pick[q]===v?undefined:v;
+  try{localStorage.setItem('fosforo-ideas-2',JSON.stringify(pick))}catch{}
+  render();
+}));
+notes.addEventListener('input',render);
+document.getElementById('copy').addEventListener('click',async()=>{
+  const s=document.getElementById('copied');
+  try{await navigator.clipboard.writeText(out.textContent);s.textContent='Copiado.'}catch{s.textContent='No se pudo copiar: seleccioná el texto de arriba.'}
+});
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!-- @dsCard height=288 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:var(--bg);}
+.c{position:relative;width:960px;height:288px;overflow:hidden;background:var(--bg);font-family:var(--font-sans);}
+svg{position:absolute;left:480px;top:0;width:480px;height:288px;display:block}
+.borde{fill:var(--llama-borde)}
+.centro{fill:var(--llama-centro)}
+.medio{fill:var(--llama-medio)}
+.cabeza{fill:var(--cabeza)}
+.palo{stroke:var(--fosforo);stroke-width:16px;fill:none}
+.halo{stroke:var(--llama-centro);stroke-width:8px;fill:none}
+.t{position:absolute;left:40px;bottom:40px;max-width:440px}
+h1{margin:0;font-size:100px;line-height:.92;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+p{margin:16px 0 0;font-size:14px;line-height:20px;color:var(--ink-muted)}
+</style>
+</head>
+<body>
+<div class="c">
+  <svg viewBox="0 0 480 288" aria-hidden="true">
+    <!--
+      blocks: llama-borde 208×288 (slab, bleeds right) · llama-centro 104×104 · llama-medio 176×104 · cabeza disc r56 (radius-round)
+      arrangement: one tall slab with two satellites, flush on space-2 multiples; the match crosses from the bottom-left into the slab
+      pattern: literal motif (the brand is a match): a stick in fosforo ending in the cabeza disc, with three halo rings (space-10 pitch) clipped to the slab as the flame's light
+      scales: sides are space-2 multiples (104 = 13×space-2), stroke 16 = space-4, ring pitch 32, corners radius-none, head radius-round
+    -->
+    <defs><clipPath id="slab"><rect x="272" y="0" width="208" height="288"/></clipPath></defs>
+    <rect class="borde" x="272" y="0" width="208" height="288"/>
+    <rect class="centro" x="168" y="0" width="104" height="104"/>
+    <rect class="medio" x="96" y="184" width="176" height="104"/>
+    <g clip-path="url(#slab)">
+      <circle class="halo" cx="300" cy="96" r="88"/>
+      <circle class="halo" cx="300" cy="96" r="120"/>
+      <circle class="halo" cx="300" cy="96" r="152"/>
+    </g>
+    <line class="palo" x1="24" y1="300" x2="300" y2="96"/>
+    <circle class="cabeza" cx="300" cy="96" r="56"/>
+  </svg>
+  <div class="t">
+    <h1>Fósforo</h1>
+    <p>Secretos que se encienden una vez y se consumen.</p>
+  </div>
+</div>
+</body>
+</html>
