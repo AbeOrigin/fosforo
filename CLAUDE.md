@@ -63,7 +63,9 @@ es un entregable tan importante como la app.
 - Al pasar 1 M requests o 100 GB, **el sitio deja de servirse** hasta el próximo ciclo.
 - Backend inactivo 5 min → duerme (despierta en segundos, BCU no se mide dormido).
 - Backend sin uso **7 días → pausado**; un request no lo despierta: `aws amplifygen3 backend resume`.
-- Una rama que llega a 1 GiB **pausa el backend** y el reset mensual no lo libera.
+- Una rama que llega a 1 GiB **pausa el backend** y el reset mensual no lo libera. **No se puede reanudar**:
+  solo borrando la rama (se pierden los datos) o pasando a Pro. Sin aviso previo. (Verificado, ver
+  `docs/phase0-findings.md` §0.7.)
 - Basic no tiene web ACLs ni reglas de firewall propias (rate limiting, geobloqueo): eso es Pro.
 - CloudWatch Logs se factura aparte por encima de 5 GB/mes: retención corta, logging mínimo.
 

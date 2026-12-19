@@ -203,6 +203,48 @@ Otros hallazgos de esta prueba:
   ("Aurora failover"). Igual no se ejecuta, que es lo que importa, pero el código confunde.
 - **La Data API no manda `Cache-Control: no-store`.** Si se la usa directo, el `no-store` de la §7 no se cumple solo.
 
+## 0.7 Pausa por inactividad y por almacenamiento — plan B (2026-12-19)
+
+Fuentes: la ayuda de `aws amplifygen3 backend resume` y la documentación oficial
+([backend-capacity](https://docs.aws.amazon.com/amplify/latest/userguide/backend-capacity.md),
+[pricing](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.md)).
+
+**Inactividad:**
+- En Basic, el backend se pausa "after 7 days of inactivity". Está documentado.
+- **Qué cuenta como actividad: no está documentado.** No se sabe si cuentan los requests a `/rest` y
+  `/auth`, las conexiones a la base, los deploys o las llamadas del CLI. `aws amplifygen3 app get` muestra
+  un campo "Last used", pero no está definido.
+- Un backend pausado no atiende requests, y un request no lo reanuda. Se reanuda solo con
+  `aws amplifygen3 backend resume` (corre en segundo plano; `app get` muestra `READY` cuando terminó).
+  No hay comando para pausar.
+- La siesta de 5 minutos es otra cosa: el próximo request la despierta en segundos.
+
+→ **Plan B, como prevé el spec:** el cron diario (Fase 6) hace la purga y además consulta
+`aws amplifygen3 app get`. Si el backend está pausado, corre `backend resume`, con un rol OIDC limitado a
+`app get` y `backend resume`. Pendiente para el primer deploy: hacer un request diario y ver si mueve
+"Last used". Si lo mueve, el resume casi nunca va a hacer falta.
+
+**Almacenamiento: más grave de lo que decía el CLAUDE.md:**
+- La pausa salta cuando una rama llega a **1 GiB** en Basic (10 GiB en Pro). El cupo en GB-mes (1 por rama,
+  2 por cuenta) no pausa: lo que pausa es el tamaño.
+- **Un backend pausado por almacenamiento no se puede reanudar** (lo dice el CLI). Las únicas salidas son
+  **borrar la rama**, o sea perder todos los datos, o **pasar a un plan con más límite** y después correr
+  `backend resume`. El reset mensual no lo libera.
+- No está documentado si se pueden borrar datos con el backend pausado. Hay que asumir que no.
+- Tampoco hay aviso antes de la pausa (ni mail ni eventos), ni una métrica documentada del tamaño de la base por rama.
+
+→ **Consecuencia de diseño:** llegar a 1 GiB en producción obliga a borrar la rama o a pasar a Pro.
+El presupuesto de 400 MB de la §6 (que corta las altas al 60 y al 85 %) **no es opcional**. Además,
+la app tiene que medir su propio tamaño: `pg_database_size` o `pg_total_relation_size` desde
+`storage_usage` o el cron, porque la plataforma no lo avisa. Lo sumo a la Fase 5.
+
+**Otras pausas en Basic:**
+- **BCU-horas** (100 por backend y por mes): pausa el backend hasta el día 1 (UTC). Después hay que correr
+  `backend resume`, porque no vuelve solo.
+- **vCPU-hora y memoria de cómputo:** no pausa el backend. Frena el SSR y los builds hasta el reset.
+- **1 M de requests de CDN o 100 GB de transferencia:** deja de servir el sitio, no el backend, hasta el
+  próximo ciclo.
+
 Para decidir con el dueño: ¿exigimos verificar el mail? Si sí, los pipelines tienen que leer el mail de
 Mailpit (`GET :8025/api/v1/messages`) y seguir el link. Hay que ver si Ultraman puede encadenar eso.
 Si no, se usa `createServerAdmin` o se deja sin verificación.

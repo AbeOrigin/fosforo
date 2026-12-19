@@ -180,6 +180,8 @@ migración, un endpoint, un pipeline de Ultraman y el CI.
 - Tope horario global de anónimos y corte por presupuesto (60 % anónimo, 85 % autenticado) → 503 + `Retry-After`.
 - Throttle en memoria en el SSR.
 - Kill switch: `ANON_CREATE=off`, `READ_ONLY=on`.
+- Medición propia del tamaño real de la base (`pg_database_size`), comparada con `storage_usage`. La
+  plataforma no avisa antes de pausar, y una pausa por almacenamiento no se puede reanudar (Fase 0, §0.7).
 - Pipeline 6 (abuso).
 
 **Hecho cuando**
