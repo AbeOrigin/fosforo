@@ -1,0 +1,102 @@
+---
+import Layout from "./Layout.astro";
+import { t, type Lang } from "../i18n";
+const { lang } = Astro.props as { lang: Lang };
+const m = t[lang];
+const home = lang === "es" ? "/" : "/en/";
+---
+<Layout lang={lang} otherHref={lang === "es" ? "/en/s" : "/s"} noindex>
+  <section id="view" class="panel card" data-lang={lang}
+    data-one={m.availableOne} data-many={m.availableMany}
+    data-copied={m.copiedSecret}>
+    <div id="checking"><p>{m.checking}</p></div>
+
+    <div id="ready" hidden>
+      <h1>{m.revealTitle}</h1>
+      <p id="avail"></p>
+      <div class="match"><button id="reveal" class="reveal-btn" type="button">{m.reveal}</button></div>
+      <p class="muted">{m.revealLead}</p>
+    </div>
+
+    <div id="shown" hidden>
+      <h1>{m.revealed}</h1>
+      <pre id="secret" class="secret"></pre>
+      <p class="muted">{m.revealedLead}</p>
+      <button id="copy" class="primary" type="button">{m.copySecret}</button>
+      <p id="copied" class="notice" role="status" hidden>{m.copiedSecret}</p>
+    </div>
+
+    <div id="gone" hidden><h1>{m.goneTitle}</h1><p>{m.goneLead}</p><a href={home}>{m.newSecret}</a></div>
+    <div id="bad" hidden><h1>{m.badLinkTitle}</h1><p>{m.badLinkLead}</p><a href={home}>{m.newSecret}</a></div>
+    <div id="error" hidden><p role="alert">{m.errReveal}</p></div>
+  </section>
+</Layout>
+
+<script>
+  import { decrypt, parseFragment } from "../lib/crypto";
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const d = $("view").dataset;
+  const views = ["checking", "ready", "shown", "gone", "bad", "error"];
+  const show = (v: string) => views.forEach((id) => ($(id).hidden = id !== v));
+
+  // El fragmento (id y clave) se lee y se borra de la barra y del historial (§2).
+  const frag = parseFragment(location.hash);
+  history.replaceState(null, "", location.pathname);
+
+  const post = (path: string, id: string) =>
+    fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
+
+  function until(iso: string): string {
+    const mins = Math.max(1, Math.round((new Date(iso).getTime() - Date.now()) / 60000));
+    const rtf = new Intl.RelativeTimeFormat(d.lang, { numeric: "always" });
+    return mins >= 120 ? rtf.format(Math.round(mins / 60), "hour") : rtf.format(mins, "minute");
+  }
+
+  async function start() {
+    if (!frag) return show("bad");
+    try {
+      const res = await post("/api/secrets/status", frag.id);
+      if (res.status === 410) return show("gone");
+      if (!res.ok) return show("error");
+      const { reads_left, expires_at } = await res.json();
+      $("avail").textContent = (reads_left === 1 ? d.one! : d.many!)
+        .replace("{n}", String(reads_left)).replace("{until}", until(expires_at));
+      show("ready");
+    } catch {
+      show("error");
+    }
+  }
+
+  $("reveal").addEventListener("click", async () => {
+    if (!frag) return;
+    const btn = $<HTMLButtonElement>("reveal");
+    btn.disabled = true;
+    try {
+      const res = await post("/api/secrets/reveal", frag.id);
+      if (res.status === 410) return show("gone");
+      if (!res.ok) return show("error");
+      let text: string;
+      try {
+        text = await decrypt(await res.json(), frag.key);
+      } catch {
+        return show("bad");
+      }
+      $("secret").textContent = text; // nunca como HTML (§5)
+      show("shown");
+    } catch {
+      show("error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("secret").textContent ?? "");
+      $("copied").hidden = false;
+    } catch { /* el texto queda a la vista para copiarlo a mano */ }
+  });
+
+  start();
+</script>

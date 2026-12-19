@@ -1,0 +1,9 @@
+---
+// Logotipo C2 (design system: docs/design/ds). Los trazos toman el color del texto (--ink).
+const { label = "Fósforo" } = Astro.props;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -46 654 152" class="logo" role="img" aria-label={label}>
+<defs><radialGradient id="cabeza" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFE0A6"/><stop offset=".35" stop-color="#FAAF51"/><stop offset=".7" stop-color="#ED913D"/><stop offset="1" stop-color="#A36E40"/></radialGradient>
+<mask id="cortes"><rect x="-10" y="-60" width="800" height="200" fill="#fff"/><g fill="#000"><rect x="18" y="-2" width="4" height="62"/><rect x="211" y="40" width="4" height="20"/><rect x="280" y="-2" width="4" height="62"/><rect x="379" y="-2" width="4" height="22"/><rect x="379" y="80" width="4" height="22"/><rect x="458" y="-2" width="4" height="62"/><rect x="567" y="-2" width="4" height="22"/><rect x="567" y="80" width="4" height="22"/></g></mask></defs>
+<g mask="url(#cortes)"><g fill="none" stroke="currentColor" stroke-width="18"><path d="M9 0V100"/><path d="M0 9H60"/><path d="M0 50H48"/><path d="M242 9H208A20.5 20.5 0 0 0 208 50H218A20.5 20.5 0 0 1 218 91H184"/><path d="M271 0V100"/><path d="M262 9H322"/><path d="M262 50H310"/><circle cx="381" cy="50" r="41"/><path d="M449 0V100"/><path d="M449 9H480A20.5 20.5 0 0 1 480 50H449"/><path d="M474 50L504 100"/><circle cx="569" cy="50" r="41"/></g><circle cx="119" cy="50" r="50" fill="url(#cabeza)"/></g><g fill="none"><path d="M149 12L215 -40" stroke="#ED913D" stroke-width="13"/></g>
+</svg>

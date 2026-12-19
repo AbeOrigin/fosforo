@@ -21,8 +21,9 @@ Sin estimaciones de tiempo: no hay datos todavía. Tamaño relativo: S < M < L.
 | 6 | Primer despliegue: MVP anónimo en producción | F5 | M | 4, 5 |
 | 7 | Cuentas, panel y API keys | F1, F3, F4 | L | 6 |
 | 8 | Cierre de v1 | F6, §10 | S | 7 |
+| 9 | Amigos: mandar secretos sin link (post-v1, §4.6) | §4.6 | L | 8 |
 
-Orden: 0 → 1 → 2 → 3 → (4 y 5 en paralelo) → 6 → 7 → 8. La 4 puede empezar con el módulo de
+Orden: 0 → 1 → 2 → 3 → (4 y 5 en paralelo) → 6 → 7 → 8 → 9. La 4 puede empezar con el módulo de
 cifrado apenas cierra la 1, porque no depende del backend.
 
 ---

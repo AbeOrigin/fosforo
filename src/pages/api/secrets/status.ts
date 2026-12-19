@@ -1,6 +1,9 @@
 import type { APIRoute } from "astro";
 import { ID_RE, error, json, rpc } from "../../../lib/api";
 
+// Siempre en el servidor: sin esto, Astro la prerenderiza y el request llega sin body ni headers.
+export const prerender = false;
+
 const GONE = () => error(410, "gone", "El secreto no existe, venció o ya se leyó.");
 
 // POST /api/secrets/status { id } → 200 { reads_left, expires_at } | 410 (§4.2, §7).

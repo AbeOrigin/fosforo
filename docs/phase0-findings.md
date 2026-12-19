@@ -281,3 +281,9 @@ pasan a la Fase 6, cada uno con su plan B decidido, así que no bloquean las Fas
   bundle" del adaptador 1.0.1. El adaptador traza las dependencias con `@vercel/nft` usando como `base` la raíz
   del disco (`C:\`). El `dev` no se ve afectado. Para ver si pasa en Linux, el CI corre `npm run build` en un
   job aparte. Si también falla ahí, bloquea el deploy de la Fase 6.
+- **Rutas de la API prerenderizadas por defecto.** Con `output: "server"` y el adaptador, una vez que hay
+  páginas con `prerender = true`, los endpoints sin `export const prerender = false` reciben un request vacío
+  (sin headers ni body) en `astro dev`. Ahora cada endpoint lo declara explícito. No se investigó la causa.
+- **`pgcrypto` desde una migración:** `create extension if not exists pgcrypto schema extensions` funciona con
+  el rol de las migraciones (era el punto sin verificar de la §0.4).
+- **`astro build` en Linux sí pasa** (job `build` del CI del PR 1): el problema de memoria es solo de Windows.

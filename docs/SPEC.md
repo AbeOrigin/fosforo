@@ -96,6 +96,22 @@ cero 5xx y la fila no existe al final. Un secreto vencido devuelve 410 aunque si
 Cron diario en GitHub Actions que llama a una RPC de purga dedicada (ver Fase 5). No se purga en
 los endpoints de crear/revelar, para no ensuciar las mediciones p95 de los load tests.
 
+### 4.6 Envío a amigos (después de la v1, sin diseñar)
+
+Pedido del dueño (19/12/2026): con cuenta, mandarle un secreto (solo texto) a alguien de tu lista de
+amigos, sin pasar un link. Puntos abiertos antes de construirlo:
+
+- **Zero-knowledge sin link:** la clave ya no puede viajar en el fragmento. Hace falta cifrado de clave
+  pública: cada cuenta tiene un par de claves generado en el navegador, el secreto se cifra con AES y la
+  clave AES con la pública del amigo. Dónde vive la privada (envuelta con la contraseña, o por
+  dispositivo) define qué pasa si alguien pierde la contraseña.
+- **Amistad:** solicitud y aceptación, para que nadie reciba secretos de desconocidos (sin moderación).
+- **Bandeja:** lista de secretos recibidos con la misma regla de lecturas y vencimiento.
+- **Sin WebSockets en Gen 3:** la bandeja se consulta al abrirla, no hay aviso en vivo.
+
+La interfaz ya lo prevé: el header tiene lugar para el acceso a la cuenta y crear es una secuencia de
+pasos a la que se suma "¿A quién?" (link o amigo).
+
 ## 5. Seguridad y control de acceso
 
 - **IDs:** 128 bits aleatorios en base64url, generados en servidor.
