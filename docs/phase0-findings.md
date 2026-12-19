@@ -185,6 +185,13 @@ hay fila. Load test de Ultraman: `before` crea el secreto, y el escenario `rate:
 un threshold. Hace falta un rodeo: leer el `--json` en el CI o usar `reveal_audit`. Detalles en
 `docs/ultraman-findings.md` (U1 a U5).
 
+**Verificar desde el servidor** (la idea del dueño): cada reveal exitoso se anota en una tabla de
+auditoría, y un bloque `after` del load test le pregunta al servidor cuántos hubo.
+- La consulta funciona: `reveals = 1` y la fila no existe.
+- Pero Ultraman **no falla la corrida** cuando un assert del `after` falla (U7): exit 0, JUnit sin fallas.
+- → Para el CI, la cuenta del servidor (`reveal_audit` en `TEST_MODE`) más un script de una línea que lea
+  el `--json` es el control que de verdad puede fallar. El `after` queda como evidencia visible en el reporte.
+
 Otros hallazgos de esta prueba:
 - **Error en el spec:** el `CHECK reads_left BETWEEN 1 AND 50` de la §5 hace fallar la última lectura,
   porque el `UPDATE` deja la fila en 0 antes del `DELETE` (error `23514`, HTTP 400). Tiene que ser

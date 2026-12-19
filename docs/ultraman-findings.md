@@ -12,6 +12,8 @@ con **1.12.0** el 19/12/2026, con el mismo resultado (CLI de la app de escritori
 | U4 | Load | Una etapa `rate` arranca en rampa desde 0 y la doc no lo dice | abierto |
 | U5 | Load | El veredicto dice "sin errores" con 95 `requestErrors` | abierto |
 | U6 | Instalación | El CLI que queda en el PATH no se actualiza con la app | abierto |
+| U7 | Load | Un assert que falla en el bloque `after` no hace fallar la corrida | abierto |
+| U8 | Load | En `after.with`, `{{secret_id}}` (export del `before`) llega vacío | abierto |
 
 ---
 
@@ -76,6 +78,34 @@ con **1.12.0** el 19/12/2026, con el mismo resultado (CLI de la app de escritori
 - **Workaround:** llamar al `bin/ultraman.js` de la app.
 - **Propuesta:** que el updater actualice o reemplace el CLI del PATH, o que avise si hay uno viejo, y
   que actualice el `DisplayVersion`.
+
+### U7 — Un assert que falla en el `after` no hace fallar la corrida
+
+- **Qué se quería probar:** sacarle a Ultraman la cuenta de los códigos (U1 a U3) y que la haga el
+  servidor. Cada reveal exitoso se anota en una tabla de auditoría (el `reveal_audit` del spec), y un bloque
+  `after` del load test pregunta cuántos hubo y exige `reveals == 1` y que la fila no exista.
+- **Qué pasó:**
+  - El `after` corre, consulta y evalúa bien: con la cuenta correcta pasa.
+  - Con `expected: 2` el assert falla ("expected 2, got 1") y aparece en `steps[]` del reporte
+    `--json` con `failed: 1`.
+  - Pero **el código de salida es 0**, el veredicto es `holds` y el JUnit dice `failures="0"`. En el CI la
+    prueba saldría en verde.
+- **Workaround:** el mismo script de una línea de U2, que lee del `--json` los pasos con `failed > 0`.
+  O, sin el `after`: crear el secreto aparte, pasarle el id al load con `--input secret_id=…`, y verificar
+  con un pipeline común (`ultraman run verify --input secret_id=…`), cuyos asserts sí cambian el código de salida.
+- **Propuesta:** que un assert fallido en `before` o `after` falle la corrida (exit 1) y salga en el JUnit.
+
+### U8 — `{{secret_id}}` vacío en `after.with`
+
+- **Qué pasó:**
+  - Con `after: { block: verify, with: { secret_id: "{{secret_id}}", expected: 1 } }`, el bloque recibió un
+    id vacío y contó 0 reveals.
+  - Sin pasarlo (`with: { expected: 1 }`), el `after` recibe solo el `secret_id` que exportó el `before`, y anda.
+- **Por qué importa:** lo natural es escribirlo explícito, y así falla sin avisar: el template se resuelve
+  a vacío en vez de dar error. Sumado a U7, la verificación queda rota y en verde.
+- **Workaround:** no pasar en `with` los exports del `before`, porque llegan solos.
+- **Propuesta:** resolver `{{…}}` en `after.with` con los exports del `before`, o dar error cuando un
+  template de `with` no tiene valor.
 
 ---
 
