@@ -1,8 +1,8 @@
 # Hallazgos sobre Ultraman
 
 Lo que Fósforo quiso probar con Ultraman y no pudo, o pudo solo con un rodeo. Cada hallazgo tiene qué
-se quería probar, qué faltó y el workaround que se usó. Versión probada, salvo que se diga otra:
-**Ultraman 1.11.0** (CLI de la app de escritorio).
+se quería probar, qué faltó y el workaround que se usó. Versiones probadas: **1.11.0**, y repetido
+con **1.12.0** el 19/12/2026, con el mismo resultado (CLI de la app de escritorio).
 
 | # | Área | Resumen | Estado |
 |---|---|---|---|
@@ -70,6 +70,8 @@ se quería probar, qué faltó y el workaround que se usó. Versión probada, sa
   - `ultraman` en el PATH es `%LOCALAPPDATA%\ultraman-cli\ultraman.cmd`, versión **1.1.1** (del 15/11).
   - La app de escritorio está en **1.11.0** y trae su propio CLI: `node %LOCALAPPDATA%\Ultraman\bin\ultraman.js`.
   - En "Agregar o quitar programas" la app figura como 1.6.0.
+  - Después de actualizar la app a 1.12.0, el CLI del PATH sigue en 1.1.1 y "Agregar o quitar
+    programas" sigue diciendo 1.6.0.
 - **Por qué importa:** los pipelines locales corrían con una versión vieja sin que nadie se diera cuenta.
 - **Workaround:** llamar al `bin/ultraman.js` de la app.
 - **Propuesta:** que el updater actualice o reemplace el CLI del PATH, o que avise si hay uno viejo, y

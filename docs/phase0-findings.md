@@ -178,6 +178,7 @@ hay fila. Load test de Ultraman: `before` crea el secreto, y el escenario `rate:
 | Ultraman 1.1.1, `rate: 100, for: 1s` | 53 | 1 | 52 | 0 |
 | Ultraman 1.1.1, salto a 100/s y 1 s sostenido | 97 | 1 | 96 | 0 |
 | Ultraman 1.11.0, igual que la anterior | 96 | 1 | 95 | 0 |
+| Ultraman 1.12.0, igual que la anterior | 98 | 1 | 97 | 0 |
 
 → **La invariante se cumple en local**, y la fila no existe al final.
 → **El reporte de Ultraman desglosa los códigos por clase y por paso**, pero no permite exigirlos con
