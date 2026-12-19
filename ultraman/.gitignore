@@ -1,0 +1,8 @@
+# Written by Ultraman: what stays on this machine (history, runs, load reports).
+runs/
+loads/
+mcp/
+history/
+.serve
+local/
+mock/

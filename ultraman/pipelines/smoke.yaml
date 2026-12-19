@@ -1,0 +1,16 @@
+name: smoke
+description: el esqueleto camina; el endpoint de estado responde 410 en formato de error JSON para un ID que no existe
+host: "{{env.app}}"
+steps:
+  - request: status
+    method: POST
+    path: /api/secrets/status
+    auth: none
+    json: { id: "AAAAAAAAAAAAAAAAAAAAAA" }
+  - assert: status
+    of: $status
+    equals: 410
+  - assert: equals
+    of: $status
+    path: $.error.code
+    equals: gone

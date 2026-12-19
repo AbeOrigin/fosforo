@@ -1,0 +1,92 @@
+# CI de cada PR: backend local en Docker + Astro, y los pipelines de Ultraman contra eso.
+# Nunca deploya a la nube. El repo es público: los minutos no consumen cuota, y no se usan artifacts.
+name: ci
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_AMPLIFY_TELEMETRY: "0"
+
+jobs:
+  # Que el bundle de deploy (.amplify/) se genera, sin deployarlo.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: ls -R .amplify | head -40
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # run-action se niega a correr junto al token del job
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # El runner trae AWS CLI v2, pero puede ser anterior a amplifygen3 (re:Invent, 30/11/2026).
+      - name: AWS CLI con amplifygen3
+        run: |
+          if ! aws amplifygen3 help > /dev/null 2>&1; then
+            curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscli.zip
+            unzip -q /tmp/awscli.zip -d /tmp
+            sudo /tmp/aws/install --update
+          fi
+          aws --version
+
+      - name: Backend local y Astro
+        run: |
+          aws amplifygen3 local run > run.log 2>&1 &
+          for i in $(seq 1 180); do
+            if curl -fs -o /dev/null http://localhost:4321/; then echo "listo en ${i}s"; exit 0; fi
+            if grep -q '"ok": false' run.log; then break; fi
+            sleep 1
+          done
+          cat run.log
+          exit 1
+
+      - uses: ultraman-app/run-action@v1
+        id: ultraman
+        with:
+          pipelines: smoke
+          env: local
+          version: 1.12.0
+
+      - name: Reporte JUnit en el resumen
+        if: always()
+        run: |
+          f="${{ steps.ultraman.outputs.junit }}"
+          [ -f "$f" ] || f=ultraman-junit.xml
+          [ -f "$f" ] || { echo "Sin reporte JUnit." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          {
+            echo "## Ultraman"
+            grep -o '<testsuites[^>]*>' "$f" | sed -E 's/.*tests="([0-9]+)" failures="([0-9]+)".*/\1 pasos, \2 fallas/'
+            echo
+            echo '```xml'
+            cat "$f"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Log del backend si algo falló
+        if: failure()
+        run: cat run.log || true
