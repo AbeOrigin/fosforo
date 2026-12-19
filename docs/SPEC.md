@@ -222,7 +222,10 @@ Módulo de cifrado con tests unitarios, `replaceState`, sección de auditoría e
 
 ## 9. Fuera de alcance v1
 
-Archivos binarios, pagos, mails de negocio, workspaces multi-equipo, auditoría avanzada,
+**Solo se comparte texto.** Sin archivos, imágenes ni binarios de ningún tipo, ni en v1 ni después
+(decisión del dueño, 19/12/2026).
+
+Pagos, mails de negocio, workspaces multi-equipo, auditoría avanzada,
 contraseña secundaria sobre el link.
 
 ## 10. Criterios de aceptación
