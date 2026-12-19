@@ -27,17 +27,15 @@ cifrado apenas cierra la 1, porque no depende del backend.
 
 ---
 
-## Decisiones pendientes (bloquean la Fase 2)
+## Decisiones (tomadas el 19/12/2026, ya aplicadas al spec)
 
-Inconsistencias del spec que hay que resolver antes de escribir el SQL y las rutas. La decisión se
-anota en el spec y en `docs/phase0-findings.md`.
-
-| # | Problema | Opciones |
+| # | Problema | Decisión |
 |---|---|---|
-| D1 | La §2 dice que el ID no llega a los logs, pero `GET /api/secrets/:id` y `POST .../reveal` lo ponen en la ruta. | (a) Mover el ID al body: `POST /api/secrets/status` y `POST /api/secrets/reveal`. (b) Aceptarlo y corregir la §2. |
-| D2 | El rate limit de consumo (60/min por IP) rompe el spike de Ultraman, que sale de una sola IP. | `TEST_MODE` sube o desactiva el límite de consumo. Agregarlo a la §7. |
-| D3 | No dice dónde se guarda el contador del rate limit por IP. | (a) Tabla en Postgres (una escritura por request, filas muertas). (b) Solo en memoria del SSR (es por instancia, no global). Depende de lo que diga la Fase 0 sobre las instancias. |
-| D4 | `storage_usage` como una sola fila pone en fila todas las altas y bajas. | Aceptarlo con un comentario `ponytail:` que diga el techo, o repartirlo en N filas. Alcanza con aceptarlo a esta escala. |
+| D1 | La §2 dice que el ID no llega a los logs, pero `GET /api/secrets/:id` lo ponía en la ruta. | **El ID va en el body:** `POST /api/secrets/status`, `/reveal` y `/burn` con `{ id }`. |
+| D2 | El rate limit de consumo (60/min por IP) rompe el spike de Ultraman, que sale de una sola IP. | **`TEST_MODE` apaga el rate limit de consumo.** En producción sigue. |
+| D3 | No decía dónde se guarda el contador del rate limit por IP. | **En memoria del SSR.** Techo: es por instancia. Lo acotan el tope global y el presupuesto, que están en la base. |
+| D4 | `storage_usage` como una sola fila pone en fila todas las altas y bajas. | **Se acepta**, con un comentario `ponytail:` que diga el techo. |
+| D5 | ¿Hay que verificar el mail para tener cuenta? | **Sí.** `requireEmailVerification: true`. Los pipelines leen el mail en Mailpit. Falta confirmar el envío en la nube (Fase 6). |
 
 ---
 
@@ -203,6 +201,9 @@ migración, un endpoint, un pipeline de Ultraman y el CI.
 - Workflow manual: 20 reveals concurrentes contra `preview`.
 - Páginas de términos y el botón "Reportar" (solo envía el ID).
 - Retención corta de CloudWatch Logs.
+- Pendientes de la Fase 0 que solo se ven en la nube (`phase0-findings.md`, "Estado de la Fase 0"):
+  header de la IP real, vCPU por build, subdominio, instancias de la función, envío de mails sin SMTP
+  propio, y si un request diario mueve "Last used".
 
 **Hecho cuando**
 - [ ] La URL de producción sirve el flujo completo de crear y revelar.
@@ -218,7 +219,7 @@ migración, un endpoint, un pipeline de Ultraman y el CI.
 **Tareas**
 - Better Auth: registro y login (mail o GitHub, según la Fase 0).
 - Creación autenticada con los límites de autenticado (50 lecturas, 7 días, 32 KB).
-- `GET /api/me/secrets`, `DELETE /api/secrets/:id` (quemar), RLS para que cada uno vea solo su metadata.
+- `GET /api/me/secrets`, `POST /api/secrets/burn` (quemar), RLS para que cada uno vea solo su metadata.
 - API keys: crear (se muestra una vez), listar por prefijo, revocar; `validate_api_key` en SQL con SHA-256.
 - Panel en la UI, en los dos idiomas.
 - Pipelines 3 (RLS) y 4 (API keys), con usuarios de email aleatorio por corrida.

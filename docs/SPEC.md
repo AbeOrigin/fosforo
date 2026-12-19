@@ -31,7 +31,7 @@ Aplicación web open source (repo público en GitHub) para compartir texto sensi
 
 ## 3. Stack y restricciones de plataforma
 
-- **Infraestructura:** Amplify Gen 3 — PostgreSQL serverless (versión [VERIFICAR]), migraciones SQL
+- **Infraestructura:** Amplify Gen 3 — PostgreSQL serverless (17.12, verificado en local), migraciones SQL
   versionadas, RLS, Data API estilo PostgREST, Better Auth.
 - **Web:** Astro SSR con adaptador oficial de Amplify Gen 3. Páginas estáticas siempre que se pueda
   (home, `/s`, términos); SSR solo para la API.
@@ -52,7 +52,7 @@ Restricciones de Basic a respetar (ver tabla en `CLAUDE.md`):
 | Modo | Lecturas | TTL máximo | Payload máximo | Requisitos |
 |---|---|---|---|---|
 | Anónimo | 1 a 5 | 24 h | 16 KB | Proof-of-work + rate limit |
-| Autenticado | 1 a 50 | 7 días | 32 KB | Sesión Better Auth |
+| Autenticado | 1 a 50 | 7 días | 32 KB | Sesión Better Auth con **mail verificado** (D5) |
 | API key | Igual que autenticado | | | Header `Authorization: Bearer <api key>` |
 
 Al crear, el usuario recibe la URL completa para copiar una sola vez.
@@ -61,9 +61,10 @@ Al crear, el usuario recibe la URL completa para copiar una sola vez.
 
 - Abrir el link carga una página estática del CDN: **cero cómputo y cero base**. Los bots de preview
   (WhatsApp, Slack, Telegram, iMessage) no ejecutan nada más.
-- El JS del navegador consulta el estado (`GET /api/secrets/:id`): disponible, lecturas restantes y
-  tiempo restante, sin ciphertext.
-- Botón explícito "Revelar" → `POST /api/secrets/:id/reveal` → `ciphertext` + `iv` → descifrado en memoria.
+- El JS del navegador consulta el estado (`POST /api/secrets/status` con `{ id }` en el body):
+  disponible, lecturas restantes y tiempo restante, sin ciphertext.
+- Botón explícito "Revelar" → `POST /api/secrets/reveal` con `{ id }` → `ciphertext` + `iv` → descifrado en memoria.
+- El ID nunca va en una URL de la API, así no queda en logs de CDN ni de cómputo (D1).
 - Expirado, quemado o sin lecturas → `410 Gone` y mensaje claro.
 
 ### 4.3 Concurrencia y autodestrucción atómica
@@ -111,7 +112,7 @@ CHECK (owner_id IS NOT NULL OR (
 ```
 
 - **RLS y permisos:**
-  - Rol anónimo: sin acceso a tablas; solo `EXECUTE` sobre las funciones públicas. [VERIFICAR]
+  - Rol anónimo: sin acceso a tablas; solo `EXECUTE` sobre las funciones públicas (verificado en local, §0.4).
   - Autenticados: `GRANT SELECT` solo sobre columnas de metadata, política `owner_id = usuario actual`;
     `DELETE` solo de filas propias. Nunca `ciphertext`/`iv` vía Data API.
   - Funciones `SECURITY DEFINER` con `SET search_path` fijo y `EXECUTE` solo para quien lo necesita.
@@ -125,12 +126,16 @@ CHECK (owner_id IS NOT NULL OR (
 El riesgo principal: llenar 1 GiB pausa el backend en Basic, y alcanzan ~65.000 secretos anónimos de 16 KB.
 
 1. **Presupuesto de payload de 400 MB** (el resto del GiB queda para índices y filas muertas: `DELETE`
-   no achica el archivo). Tabla `storage_usage` que suma y resta bytes en la misma transacción de
-   cada alta y baja. Creación anónima cortada al 60 % del presupuesto; autenticada al 85 %. → `503` + `Retry-After`.
+   no achica el archivo). Tabla `storage_usage` de **una sola fila** que suma y resta bytes en la misma
+   transacción de cada alta y baja. Eso pone en fila todas las altas y bajas; alcanza a esta escala (D4),
+   y si algún día hace falta, se reparte en N filas. Creación anónima cortada al 60 % del presupuesto; autenticada al 85 %. → `503` + `Retry-After`.
 2. **Tope horario global de anónimos** con la invariante
    `tope_por_hora × 16 KB × 24 h ≤ presupuesto anónimo`. Con 500/hora, máximo ~190 MB anónimos vivos.
 3. **Rate limit por IP sin guardar IPs:** clave = HMAC(IP, sal diaria rotativa). Anónimos: 10
-   creaciones/hora. Consumo: 60/minuto (frena enumeración). Header confiable de IP detrás del CDN: [VERIFICAR].
+   creaciones/hora. Consumo: 60/minuto (frena enumeración). Header confiable de IP detrás del CDN: [VERIFICAR] en el primer deploy (Fase 6); plan B: rate limit solo global.
+   **El contador vive en memoria del SSR**, sin escrituras a la base (D3). El techo: con N instancias, el
+   límite real es N veces más alto. Lo acotan el tope global (punto 2) y el presupuesto (punto 1), que sí
+   están en la base.
 4. **Proof-of-work sin estado** para crear en modo anónimo: el servidor firma con HMAC
    (nonce, timestamp, dificultad, hash de IP), no escribe en la base, vence a los 2 min,
    el navegador tarda 1-2 s en resolverlo.
@@ -145,16 +150,18 @@ El riesgo principal: llenar 1 GiB pausa el backend en Basic, y alcanzan ~65.000 
 |---|---|
 | `GET /api/pow` | 200 desafío firmado |
 | `POST /api/secrets` | 201 / 401 / 422 / 429 / 503 |
-| `GET /api/secrets/:id` | 200 metadata / 410 |
-| `POST /api/secrets/:id/reveal` | 200 / 410 / 429 |
-| `DELETE /api/secrets/:id` | 204 / 403 / 404 |
+| `POST /api/secrets/status` `{ id }` | 200 metadata / 410 |
+| `POST /api/secrets/reveal` `{ id }` | 200 / 410 / 429 |
+| `POST /api/secrets/burn` `{ id }` | 204 / 403 / 404 |
 | `GET /api/me/secrets` | 200 lista de metadata |
 | `POST /api/keys` · `GET /api/keys` · `DELETE /api/keys/:id` | 201 / 200 / 204 |
 | `POST /api/internal/purge` | 200 `{ deleted }` (token de purga) |
 
 - Errores: `{ "error": { "code": "...", "message": "..." } }`.
 - `Cache-Control: no-store` en toda la API. CORS cerrado.
-- **`TEST_MODE`** (solo local y preview): TTL mínimo 2 s, dificultad de PoW 0, tabla `reveal_audit`.
+- El ID de un secreto nunca va en la URL (D1); la quema también va por body, por consistencia.
+- **`TEST_MODE`** (solo local y preview): TTL mínimo 2 s, dificultad de PoW 0, tabla `reveal_audit`,
+  **sin rate limit de consumo por IP** (D2: el spike sale de una sola IP, y Ultraman agrupa 429 y 410 como 4xx).
   Si la app arranca con `TEST_MODE` en producción, lanza error y no levanta.
 
 ## 8. Fases de implementación

@@ -245,6 +245,28 @@ la app tiene que medir su propio tamaño: `pg_database_size` o `pg_total_relatio
 - **1 M de requests de CDN o 100 GB de transferencia:** deja de servir el sitio, no el backend, hasta el
   próximo ciclo.
 
-Para decidir con el dueño: ¿exigimos verificar el mail? Si sí, los pipelines tienen que leer el mail de
-Mailpit (`GET :8025/api/v1/messages`) y seguir el link. Hay que ver si Ultraman puede encadenar eso.
-Si no, se usa `createServerAdmin` o se deja sin verificación.
+**Decidido (D5):** se exige verificar el mail. Los pipelines leen el mail de Mailpit
+(`GET :8025/api/v1/messages`) y siguen el link. Que Ultraman pueda encadenar eso se prueba en la Fase 7.
+
+## 0.9 Decisiones — cerrado (2026-12-19)
+
+D1 a D5 están en `docs/PLAN.md` y aplicadas al spec (§4.1, §4.2, §6, §7).
+
+## Estado de la Fase 0
+
+| Punto del spec | Estado | Dónde |
+|---|---|---|
+| Rol anónimo limitado a `EXECUTE` | verificado (plan A) | §0.4 |
+| RLS ve al usuario de Better Auth | verificado (plan A) | §0.5 |
+| Token Bearer para los pipelines | verificado (plan A) | §0.5 |
+| Envío de mails (verificación de cuenta) | local verificado (Mailpit); nube **pendiente** | §0.5, Fase 6 |
+| Header con la IP real detrás del CDN | **pendiente**, necesita deploy; plan B: límite solo global | Fase 6 |
+| Postgres y `pgcrypto` | verificado: 17.12, IDs en SQL | §0.4 |
+| vCPU de un build | **pendiente**, necesita deploy; ya se decidió deployar solo al mergear | Fase 6 |
+| Subdominio `*.amplify.app` por nombre | **pendiente**, necesita deploy | Fase 6 |
+| Un request diario evita la pausa de 7 días | no documentado → plan B: resume en el cron | §0.7 |
+| El reporte de carga de Ultraman desglosa códigos | por clase sí, exigirlos no → `reveal_audit` + script | §0.8, `ultraman-findings.md` |
+| Instancias de la función de cómputo | **pendiente**, necesita deploy; D3 ya asume el peor caso | Fase 6 |
+
+Todo lo que se podía resolver en local está cerrado. Los pendientes necesitan un deploy a la nube y
+pasan a la Fase 6, cada uno con su plan B decidido, así que no bloquean las Fases 1 a 5.
