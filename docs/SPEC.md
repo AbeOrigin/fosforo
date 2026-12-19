@@ -157,6 +157,8 @@ El riesgo principal: llenar 1 GiB pausa el backend en Basic, y alcanzan ~65.000 
 
 ## 8. Fases de implementación
 
+> El orden de trabajo y los criterios de salida vigentes están en `docs/PLAN.md`.
+
 ### Fase 0 — Verificación (1-2 días). Resultados en `docs/phase0-findings.md`
 
 | Verificar | Plan B |
