@@ -167,6 +167,34 @@ Hay que ver si Ultraman sabe extraer un valor de `set-cookie` o del body del pas
 - También están disponibles magic link, email OTP, passkeys, 2FA, OAuth (GitHub y genéricos) y páginas
   de login hospedadas (`platform.hostedUi`, apagadas por defecto).
 
+## 0.8 Spike con Ultraman contra local — verificado (2026-12-19)
+
+Prueba con una migración descartable: `probe_create` (1 lectura) y `probe_reveal`, que hace el
+`UPDATE … RETURNING` de la §4.3, el `DELETE` cuando queda en 0, y `raise sqlstate 'PT410'` cuando no
+hay fila. Load test de Ultraman: `before` crea el secreto, y el escenario `rate: 100` por 1 s revela.
+
+| Corrida | Iteraciones | 2xx | 4xx | 5xx |
+|---|---|---|---|---|
+| Ultraman 1.1.1, `rate: 100, for: 1s` | 53 | 1 | 52 | 0 |
+| Ultraman 1.1.1, salto a 100/s y 1 s sostenido | 97 | 1 | 96 | 0 |
+| Ultraman 1.11.0, igual que la anterior | 96 | 1 | 95 | 0 |
+
+→ **La invariante se cumple en local**, y la fila no existe al final.
+→ **El reporte de Ultraman desglosa los códigos por clase y por paso**, pero no permite exigirlos con
+un threshold. Hace falta un rodeo: leer el `--json` en el CI o usar `reveal_audit`. Detalles en
+`docs/ultraman-findings.md` (U1 a U5).
+
+Otros hallazgos de esta prueba:
+- **Error en el spec:** el `CHECK reads_left BETWEEN 1 AND 50` de la §5 hace fallar la última lectura,
+  porque el `UPDATE` deja la fila en 0 antes del `DELETE` (error `23514`, HTTP 400). Tiene que ser
+  `BETWEEN 0 AND 50`, con el mínimo de 1 validado en `create_secret`. Corregido en el spec.
+- **La Data API puede devolver 410:** `raise sqlstate 'PT410'` sale como `HTTP 410` con
+  `{"code":"PT410"}`. Así el reveal podría ir directo a la Data API sin pasar por el SSR. Queda para D1
+  y la Fase 3.
+- **Una función `volatile` llamada por GET devuelve 503 `DB_UNAVAILABLE`**, con un mensaje engañoso
+  ("Aurora failover"). Igual no se ejecuta, que es lo que importa, pero el código confunde.
+- **La Data API no manda `Cache-Control: no-store`.** Si se la usa directo, el `no-store` de la §7 no se cumple solo.
+
 Para decidir con el dueño: ¿exigimos verificar el mail? Si sí, los pipelines tienen que leer el mail de
 Mailpit (`GET :8025/api/v1/messages`) y seguir el link. Hay que ver si Ultraman puede encadenar eso.
 Si no, se usa `createServerAdmin` o se deja sin verificación.

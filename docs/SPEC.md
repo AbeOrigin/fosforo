@@ -105,7 +105,9 @@ CHECK (owner_id IS NOT NULL OR (
   reads_left <= 5
   AND expires_at <= created_at + interval '24 hours'
   AND octet_length(ciphertext) <= 16384 + 16))
--- más CHECK general: reads_left BETWEEN 1 AND 50, TTL <= 7 días, ciphertext <= 32768 + 16
+-- más CHECK general: reads_left BETWEEN 0 AND 50, TTL <= 7 días, ciphertext <= 32768 + 16
+-- (0 y no 1: la última lectura deja la fila en 0 antes del DELETE; el mínimo de 1 al crear lo valida
+--  create_secret. Verificado en la Fase 0, ver phase0-findings.md §0.8)
 ```
 
 - **RLS y permisos:**
