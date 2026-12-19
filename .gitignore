@@ -1,0 +1,8 @@
+/.amplify/
+
+.secrets/
+/amplify.local.json
+node_modules/
+.astro/
+dist/
+ultraman-junit.xml

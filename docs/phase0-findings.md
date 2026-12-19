@@ -270,3 +270,14 @@ D1 a D5 están en `docs/PLAN.md` y aplicadas al spec (§4.1, §4.2, §6, §7).
 
 Todo lo que se podía resolver en local está cerrado. Los pendientes necesitan un deploy a la nube y
 pasan a la Fase 6, cada uno con su plan B decidido, así que no bloquean las Fases 1 a 5.
+
+## Hallazgos durante la Fase 1 (2026-12-19)
+
+- **`local init` con el adaptador instalado** escribe `output_directory: ".amplify"` en `amplify.jsonc` (sin el
+  adaptador escribía `dist`). `local run` arranca el dev server con `npm run dev -- --port 4321` y le pasa
+  `AMPLIFY_BACKEND_URL` y `AMPLIFY_BACKEND_PUBLISHABLE_KEY`. El primer `local run` aplicó las migraciones y
+  avisó `no_api_grant` por `secrets`, que es lo buscado.
+- **`astro build` se queda sin memoria en Windows** (heap de 4 GB, exit 134) en el paso "Generating compute
+  bundle" del adaptador 1.0.1. El adaptador traza las dependencias con `@vercel/nft` usando como `base` la raíz
+  del disco (`C:\`). El `dev` no se ve afectado. Para ver si pasa en Linux, el CI corre `npm run build` en un
+  job aparte. Si también falla ahí, bloquea el deploy de la Fase 6.

@@ -1,0 +1,21 @@
+{
+  "name": "fosforo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "node --test test/"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/adapter-astro": "^1.0.1",
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-amplifygen3/db-js": "^1.0.0",
+    "@aws-amplifygen3/postgrest-js": "^1.0.0",
+    "astro": "^7.5.2"
+  }
+}
