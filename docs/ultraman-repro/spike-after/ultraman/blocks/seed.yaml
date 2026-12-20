@@ -1,5 +1,5 @@
 name: seed
-description: crea un secreto de una sola lectura y exporta su id
+description: creates a single-read secret and exports its id
 host: "{{env.api}}"
 steps:
   - request: create

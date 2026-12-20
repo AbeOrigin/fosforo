@@ -1,0 +1,35 @@
+---
+import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
+import "@fontsource/atkinson-hyperlegible-next/latin-700.css";
+import "@fontsource/atkinson-hyperlegible-mono/latin-400.css";
+import "../styles/global.css";
+import Logo from "./Logo.astro";
+import { t, type Lang } from "../i18n";
+
+interface Props { lang: Lang; otherHref: string; noindex?: boolean }
+const { lang, otherHref, noindex = false } = Astro.props;
+const m = t[lang];
+const home = lang === "es" ? "/" : "/en/";
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{m.title}</title>
+    <script is:inline src="/tema.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a href={home} aria-label={m.title}><Logo label={m.title} /></a>
+      <nav>
+        <button id="tema" class="small-btn" type="button" hidden data-to-dia={m.toDia} data-to-noche={m.toNoche}>{m.toDia}</button>
+        <a class="small-btn" href={otherHref} hreflang={lang === "es" ? "en" : "es"}>{m.other}</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer class="foot"><p class="muted">{m.foot} <a href="https://github.com/AbeOrigin/fosforo">GitHub</a></p></footer>
+  </body>
+</html>

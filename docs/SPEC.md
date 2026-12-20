@@ -1,257 +1,273 @@
-# Fósforo — Especificación de producto y arquitectura (v2)
+# Fósforo — Product and architecture specification (v2)
 
-Bóveda de secretos efímeros zero-knowledge. La v2 integra la spec original con el plan que
-cierra los riesgos detectados al evaluarla contra Amplify Gen 3 Basic.
+Zero-knowledge ephemeral secrets vault. v2 merges the original spec with the plan that
+closes the risks found when evaluating it against Amplify Gen 3 Basic.
 
-Leyenda: **[VERIFICAR]** = supuesto sobre Amplify Gen 3 no confirmado; se resuelve en la Fase 0.
+Legend: **[VERIFY]** = assumption about Amplify Gen 3 not yet confirmed; resolved in Phase 0.
 
 ---
 
-## 1. Objetivo
+## 1. Goal
 
-Aplicación web open source (repo público en GitHub) para compartir texto sensible (contraseñas,
-`.env`, tokens) mediante links autodestructivos, con dos objetivos simultáneos:
+Open source web application (public GitHub repo) for sharing sensitive text (passwords,
+`.env`, tokens) through self-destructing links, with two simultaneous goals:
 
-- **Producto real** en Amplify Gen 3 plan Basic ($0/mes), preparado para pasar a Pro ($20/mes)
-  sin rediseñar.
-- **Banco de pruebas real para Ultraman**: APIs limpias, reglas de seguridad verificables y
-  concurrencia atómica, validadas end-to-end con pipelines versionados, load tests y CI.
-  Los hallazgos sobre Ultraman se registran en `docs/ultraman-findings.md`.
+- **Real product** on Amplify Gen 3 Basic plan ($0/month), ready to move to Pro ($20/month)
+  without a redesign.
+- **Real test bench for Ultraman**: clean APIs, verifiable security rules and
+  atomic concurrency, validated end-to-end with versioned pipelines, load tests and CI.
+  Findings about Ultraman are recorded in `docs/ultraman-findings.md`.
 
-## 2. Principio de seguridad central (zero-knowledge)
+## 2. Core security principle (zero-knowledge)
 
-- Cifrado y descifrado 100 % en el navegador: AES-256-GCM con Web Crypto API.
-- Clave de 256 bits aleatoria por secreto; IV de 96 bits nuevo por secreto.
-- El backend recibe solo `ciphertext`, `iv` y configuración (lecturas, expiración).
-- **Formato del link: `https://<host>/s#<id>.<clave>`**. Todo va en el fragmento, que el navegador
-  nunca envía al servidor. Ni el ID aparece en logs de CDN. La página `/s` es 100 % estática.
-- Tras leer el fragmento, `history.replaceState` lo borra de la barra y del historial.
-- Sin scripts de terceros ni analytics. `Referrer-Policy: no-referrer`.
-- El README documenta cómo auditar en DevTools que ni el texto plano ni la clave salen del navegador.
+- Encryption and decryption 100 % in the browser: AES-256-GCM with the Web Crypto API.
+- Random 256-bit key per secret; a fresh 96-bit IV per secret.
+- The backend receives only `ciphertext`, `iv` and configuration (reads, expiration).
+- **Link format: `https://<host>/s#<id>.<key>`**. Everything goes in the fragment, which the browser
+  never sends to the server. Not even the ID appears in CDN logs. The `/s` page is 100 % static.
+- After reading the fragment, `history.replaceState` removes it from the address bar and the history.
+- No third-party scripts or analytics. `Referrer-Policy: no-referrer`.
+- The README documents how to audit in DevTools that neither the plaintext nor the key leave the browser.
 
-## 3. Stack y restricciones de plataforma
+## 3. Stack and platform constraints
 
-- **Infraestructura:** Amplify Gen 3 — PostgreSQL serverless (17.12, verificado en local), migraciones SQL
-  versionadas, RLS, Data API estilo PostgREST, Better Auth.
-- **Web:** Astro SSR con adaptador oficial de Amplify Gen 3. Páginas estáticas siempre que se pueda
-  (home, `/s`, términos); SSR solo para la API.
-- **Idiomas:** español / inglés desde la v1.
-- **Región:** us-east-1.
+- **Infrastructure:** Amplify Gen 3 — serverless PostgreSQL (17.12, verified locally), versioned SQL
+  migrations, RLS, PostgREST-style Data API, Better Auth.
+- **Web:** Astro SSR with the official Amplify Gen 3 adapter. Static pages whenever possible
+  (home, `/s`, terms); SSR only for the API.
+- **Languages:** Spanish / English from v1.
+- **Region:** us-east-1.
 
-Restricciones de Basic a respetar (ver tabla en `CLAUDE.md`):
+Basic constraints to respect (see table in `CLAUDE.md`):
 
-- Cómputo de 5 vCPU-hora que **incluye builds** → sin deploys a la nube por PR.
-- Backend que duerme a los 5 min → nada de polling ni health checks continuos.
-- 1 GiB por rama de base, y llegar ahí **pausa el backend** → presupuesto estricto de almacenamiento.
-- Sin firewall propio en Basic → anti-abuso implementado en la app.
+- 5 vCPU-hour compute that **includes builds** → no cloud deploys per PR.
+- Backend that sleeps after 5 min → no polling or continuous health checks.
+- 1 GiB per database branch, and reaching it **pauses the backend** → strict storage budget.
+- No own firewall on Basic → anti-abuse implemented in the app.
 
-## 4. Funcionalidades
+## 4. Features
 
-### 4.1 Creación
+### 4.1 Creation
 
-| Modo | Lecturas | TTL máximo | Payload máximo | Requisitos |
+| Mode | Reads | Max TTL | Max payload | Requirements |
 |---|---|---|---|---|
-| Anónimo | 1 a 5 | 24 h | 16 KB | Proof-of-work + rate limit |
-| Autenticado | 1 a 50 | 7 días | 32 KB | Sesión Better Auth con **mail verificado** (D5) |
-| API key | Igual que autenticado | | | Header `Authorization: Bearer <api key>` |
+| Anonymous | 1 to 5 | 24 h | 16 KB | Proof-of-work + rate limit |
+| Authenticated | 1 to 50 | 7 days | 32 KB | Better Auth session with a **verified email** (D5) |
+| API key | Same as authenticated | | | Header `Authorization: Bearer <api key>` |
 
-Al crear, el usuario recibe la URL completa para copiar una sola vez.
+On creation, the user receives the full URL to copy once.
 
-### 4.2 Consumo en dos pasos (protección contra previews)
+### 4.2 Two-step consumption (protection against previews)
 
-- Abrir el link carga una página estática del CDN: **cero cómputo y cero base**. Los bots de preview
-  (WhatsApp, Slack, Telegram, iMessage) no ejecutan nada más.
-- El JS del navegador consulta el estado (`POST /api/secrets/status` con `{ id }` en el body):
-  disponible, lecturas restantes y tiempo restante, sin ciphertext.
-- Botón explícito "Revelar" → `POST /api/secrets/reveal` con `{ id }` → `ciphertext` + `iv` → descifrado en memoria.
-- El ID nunca va en una URL de la API, así no queda en logs de CDN ni de cómputo (D1).
-- Expirado, quemado o sin lecturas → `410 Gone` y mensaje claro.
+- Opening the link loads a static page from the CDN: **zero compute and zero database**. Preview bots
+  (WhatsApp, Slack, Telegram, iMessage) execute nothing else.
+- The browser JS queries the status (`POST /api/secrets/status` with `{ id }` in the body):
+  available, remaining reads and remaining time, without ciphertext.
+- Explicit "Reveal" button → `POST /api/secrets/reveal` with `{ id }` → `ciphertext` + `iv` → decrypted in memory.
+- The ID never goes in an API URL, so it does not end up in CDN or compute logs (D1).
+- Expired, burned or out of reads → `410 Gone` and a clear message.
 
-### 4.3 Concurrencia y autodestrucción atómica
+### 4.3 Concurrency and atomic self-destruction
 
-Una sola función SQL, una transacción:
+A single SQL function, one transaction:
 
 ```sql
 UPDATE secrets SET reads_left = reads_left - 1
 WHERE id = $1 AND reads_left > 0 AND expires_at > now()
 RETURNING ciphertext, iv, reads_left;
--- si reads_left = 0: DELETE de la fila en la misma transacción
+-- if reads_left = 0: DELETE the row in the same transaction
 ```
 
-El `UPDATE` toma el lock de fila; los concurrentes esperan y reevalúan el `WHERE` al liberarse,
-encuentran la fila borrada o en 0 y devuelven 0 filas → 410.
+The `UPDATE` takes the row lock; concurrent calls wait and re-evaluate the `WHERE` when it is released,
+find the row deleted or at 0 and return 0 rows → 410.
 
-**Invariante:** 100 reveals simultáneos sobre un secreto de 1 lectura → exactamente un 200, 99 410,
-cero 5xx y la fila no existe al final. Un secreto vencido devuelve 410 aunque siga guardado.
+**Invariant:** 100 simultaneous reveals on a 1-read secret → exactly one 200, 99 410s,
+zero 5xx and the row does not exist at the end. An expired secret returns 410 even if it is still stored.
 
-### 4.4 Panel del usuario autenticado
+### 4.4 Authenticated user panel
 
-- Lista de secretos activos: solo metadata (ID, lecturas restantes, expiración, creación).
-  Nunca ciphertext ni iv.
-- "Quemar ahora" sobre secretos propios.
-- API keys: crear con etiqueta (se muestra completa una sola vez), listar por prefijo, revocar.
+- List of active secrets: metadata only (ID, remaining reads, expiration, creation).
+  Never ciphertext or iv.
+- "Burn now" on own secrets.
+- API keys: create with a label (shown in full only once), list by prefix, revoke.
 
-### 4.5 Purga de vencidos
+### 4.5 Purging expired secrets
 
-Cron diario en GitHub Actions que llama a una RPC de purga dedicada (ver Fase 5). No se purga en
-los endpoints de crear/revelar, para no ensuciar las mediciones p95 de los load tests.
+Daily cron in GitHub Actions that calls a dedicated purge RPC (see Phase 5). Purging does not happen in
+the create/reveal endpoints, so as not to pollute the p95 measurements of the load tests.
 
-## 5. Seguridad y control de acceso
+### 4.6 Sending to friends (after v1, not designed)
 
-- **IDs:** 128 bits aleatorios en base64url, generados en servidor.
-- **Límites en la base**, no solo en el SSR:
+Owner's request (2026-12-19): with an account, send a secret (text only) to someone on your friends
+list, without passing a link. Open points before building it:
+
+- **Zero-knowledge without a link:** the key can no longer travel in the fragment. Public-key
+  encryption is needed: each account has a key pair generated in the browser, the secret is encrypted with AES and the
+  AES key with the friend's public key. Where the private key lives (wrapped with the password, or
+  per device) determines what happens if someone loses their password.
+- **Friendship:** request and acceptance, so nobody receives secrets from strangers (no moderation).
+- **Inbox:** list of received secrets with the same reads and expiration rules.
+- **No WebSockets in Gen 3:** the inbox is queried when opened; there is no live notification.
+
+The interface already anticipates it: the header has room for account access and creating is a sequence of
+steps to which a "To whom?" step (link or friend) is added.
+
+## 5. Security and access control
+
+- **IDs:** 128 random bits in base64url, generated on the server.
+- **Limits in the database**, not only in the SSR:
 
 ```sql
 CHECK (owner_id IS NOT NULL OR (
   reads_left <= 5
   AND expires_at <= created_at + interval '24 hours'
   AND octet_length(ciphertext) <= 16384 + 16))
--- más CHECK general: reads_left BETWEEN 0 AND 50, TTL <= 7 días, ciphertext <= 32768 + 16
--- (0 y no 1: la última lectura deja la fila en 0 antes del DELETE; el mínimo de 1 al crear lo valida
---  create_secret. Verificado en la Fase 0, ver phase0-findings.md §0.8)
+-- plus a general CHECK: reads_left BETWEEN 0 AND 50, TTL <= 7 days, ciphertext <= 32768 + 16
+-- (0 and not 1: the last read leaves the row at 0 before the DELETE; the minimum of 1 at creation is validated by
+--  create_secret. Verified in Phase 0, see phase0-findings.md §0.8)
 ```
 
-- **RLS y permisos:**
-  - Rol anónimo: sin acceso a tablas; solo `EXECUTE` sobre las funciones públicas (verificado en local, §0.4).
-  - Autenticados: `GRANT SELECT` solo sobre columnas de metadata, política `owner_id = usuario actual`;
-    `DELETE` solo de filas propias. Nunca `ciphertext`/`iv` vía Data API.
-  - Funciones `SECURITY DEFINER` con `SET search_path` fijo y `EXECUTE` solo para quien lo necesita.
-- **API keys:** formato `fosforo_<prefijo 8>_<32 bytes aleatorios>`, se guarda SHA-256 (alta entropía,
-  no requiere bcrypt), búsqueda por prefijo, `revoked_at`, `last_used_at`.
-- **Contenido:** se muestra con `textContent`, nunca como HTML. CSP estricta (`default-src 'self'`,
-  sin inline scripts, `frame-ancestors 'none'`). Página de términos y botón "Reportar" que envía solo el ID.
+- **RLS and permissions:**
+  - Anonymous role: no access to tables; only `EXECUTE` on the public functions (verified locally, §0.4).
+  - Authenticated: `GRANT SELECT` only on metadata columns, policy `owner_id = current user`;
+    `DELETE` only of own rows. Never `ciphertext`/`iv` via the Data API.
+  - `SECURITY DEFINER` functions with a fixed `SET search_path` and `EXECUTE` only for whoever needs it.
+- **API keys:** format `fosforo_<8-char prefix>_<32 random bytes>`, SHA-256 is stored (high entropy,
+  no need for bcrypt), lookup by prefix, `revoked_at`, `last_used_at`.
+- **Content:** displayed with `textContent`, never as HTML. Strict CSP (`default-src 'self'`,
+  no inline scripts, `frame-ancestors 'none'`). Terms page and a "Report" button that sends only the ID.
 
-## 6. Anti-abuso y almacenamiento
+## 6. Anti-abuse and storage
 
-El riesgo principal: llenar 1 GiB pausa el backend en Basic, y alcanzan ~65.000 secretos anónimos de 16 KB.
+The main risk: filling 1 GiB pauses the backend on Basic, and ~65,000 anonymous 16 KB secrets are enough.
 
-1. **Presupuesto de payload de 400 MB** (el resto del GiB queda para índices y filas muertas: `DELETE`
-   no achica el archivo). Tabla `storage_usage` de **una sola fila** que suma y resta bytes en la misma
-   transacción de cada alta y baja. Eso pone en fila todas las altas y bajas; alcanza a esta escala (D4),
-   y si algún día hace falta, se reparte en N filas. Creación anónima cortada al 60 % del presupuesto; autenticada al 85 %. → `503` + `Retry-After`.
-2. **Tope horario global de anónimos** con la invariante
-   `tope_por_hora × 16 KB × 24 h ≤ presupuesto anónimo`. Con 500/hora, máximo ~190 MB anónimos vivos.
-3. **Rate limit por IP sin guardar IPs:** clave = HMAC(IP, sal diaria rotativa). Anónimos: 10
-   creaciones/hora. Consumo: 60/minuto (frena enumeración). Header confiable de IP detrás del CDN: [VERIFICAR] en el primer deploy (Fase 6); plan B: rate limit solo global.
-   **El contador vive en memoria del SSR**, sin escrituras a la base (D3). El techo: con N instancias, el
-   límite real es N veces más alto. Lo acotan el tope global (punto 2) y el presupuesto (punto 1), que sí
-   están en la base.
-4. **Proof-of-work sin estado** para crear en modo anónimo: el servidor firma con HMAC
-   (nonce, timestamp, dificultad, hash de IP), no escribe en la base, vence a los 2 min,
-   el navegador tarda 1-2 s en resolverlo.
-5. **Throttle en memoria en el SSR** que descarta antes de tocar la base.
-6. **Kill switch** por variable de entorno: `ANON_CREATE=off`, `READ_ONLY=on`.
-7. **Riesgo residual documentado:** sin el WAF de Pro, un ataque distribuido no se frena del todo.
-   Disparador para pasar a Pro.
+1. **400 MB payload budget** (the rest of the GiB is left for indexes and dead rows: `DELETE`
+   does not shrink the file). A **single-row** `storage_usage` table that adds and subtracts bytes in the same
+   transaction as every insert and delete. That serializes all inserts and deletes; it is enough at this scale (D4),
+   and if it is ever needed, it is split into N rows. Anonymous creation is cut at 60 % of the budget; authenticated at 85 %. → `503` + `Retry-After`.
+2. **Global hourly cap on anonymous secrets** with the invariant
+   `hourly_cap × 16 KB × 24 h ≤ anonymous budget`. With 500/hour, at most ~190 MB of live anonymous secrets.
+3. **Per-IP rate limit without storing IPs:** key = HMAC(IP, rotating daily salt). Anonymous: 10
+   creations/hour. Consumption: 60/minute (stops enumeration). Trusted IP header behind the CDN: [VERIFY] on the first deploy (Phase 6); plan B: global-only rate limit.
+   **The counter lives in SSR memory**, with no writes to the database (D3). The ceiling: with N instances, the
+   real limit is N times higher. It is bounded by the global cap (point 2) and the budget (point 1), which
+   are in the database.
+4. **Stateless proof-of-work** for anonymous creation: the server signs with HMAC
+   (nonce, timestamp, difficulty, IP hash), does not write to the database, expires after 2 min,
+   the browser takes 1-2 s to solve it.
+5. **In-memory throttle in the SSR** that drops requests before touching the database.
+6. **Kill switch** via environment variable: `ANON_CREATE=off`, `READ_ONLY=on`.
+7. **Documented residual risk:** without Pro's WAF, a distributed attack is not fully stopped.
+   Trigger to move to Pro.
 
 ## 7. API
 
-| Endpoint | Respuestas |
+| Endpoint | Responses |
 |---|---|
-| `GET /api/pow` | 200 desafío firmado |
+| `GET /api/pow` | 200 signed challenge |
 | `POST /api/secrets` | 201 / 401 / 422 / 429 / 503 |
 | `POST /api/secrets/status` `{ id }` | 200 metadata / 410 |
 | `POST /api/secrets/reveal` `{ id }` | 200 / 410 / 429 |
 | `POST /api/secrets/burn` `{ id }` | 204 / 403 / 404 |
-| `GET /api/me/secrets` | 200 lista de metadata |
+| `GET /api/me/secrets` | 200 metadata list |
 | `POST /api/keys` · `GET /api/keys` · `DELETE /api/keys/:id` | 201 / 200 / 204 |
-| `POST /api/internal/purge` | 200 `{ deleted }` (token de purga) |
+| `POST /api/internal/purge` | 200 `{ deleted }` (purge token) |
 
-- Errores: `{ "error": { "code": "...", "message": "..." } }`.
-- `Cache-Control: no-store` en toda la API. CORS cerrado.
-- El ID de un secreto nunca va en la URL (D1); la quema también va por body, por consistencia.
-- **`TEST_MODE`** (solo local y preview): TTL mínimo 2 s, dificultad de PoW 0, tabla `reveal_audit`,
-  **sin rate limit de consumo por IP** (D2: el spike sale de una sola IP, y Ultraman agrupa 429 y 410 como 4xx).
-  Si la app arranca con `TEST_MODE` en producción, lanza error y no levanta.
+- Errors: `{ "error": { "code": "...", "message": "..." } }`.
+- `Cache-Control: no-store` on the whole API. CORS closed.
+- A secret's ID never goes in the URL (D1); burning also goes through the body, for consistency.
+- **`TEST_MODE`** (local and preview only): minimum TTL 2 s, PoW difficulty 0, `reveal_audit` table,
+  **no per-IP consumption rate limit** (D2: the spike comes from a single IP, and Ultraman groups 429 and 410 as 4xx).
+  If the app starts with `TEST_MODE` in production, it throws an error and does not come up.
 
-## 8. Fases de implementación
+## 8. Implementation phases
 
-> El orden de trabajo y los criterios de salida vigentes están en `docs/PLAN.md`.
+> The current work order and exit criteria are in `docs/PLAN.md`.
 
-### Fase 0 — Verificación (1-2 días). Resultados en `docs/phase0-findings.md`
+### Phase 0 — Verification (1-2 days). Results in `docs/phase0-findings.md`
 
-| Verificar | Plan B |
+| Verify | Plan B |
 |---|---|
-| Rol anónimo de la Data API limitable a `EXECUTE` de funciones | Cerrar Data API; el SSR conecta directo a Postgres con rol mínimo |
-| Cómo ve RLS al usuario de Better Auth | Pasar `user_id` validado desde el SSR a funciones `SECURITY DEFINER` |
-| Token Bearer de Better Auth para pipelines | Login en pipeline + extraer cookie de sesión del header |
-| Envío de mails en Gen 3 (verificación de cuenta) | Login con GitHub vía Better Auth |
-| Header con la IP real detrás del CDN | Sin IP confiable: rate limit solo global |
-| Versión de Postgres y `pgcrypto` | IDs con `crypto.randomBytes` en Node |
-| Consumo de vCPU de un build | Deploys solo al mergear a `main` |
-| Si el subdominio `*.amplify.app` es elegible por nombre | Usar el que asigne |
-| Si un request diario cuenta como actividad para la pausa de 7 días | Auto-resume en el cron (Fase 5) |
-| Si el reporte de carga de Ultraman desglosa códigos de estado | `reveal_audit` + ticket para Ultraman |
+| Data API anonymous role limitable to `EXECUTE` on functions | Close the Data API; the SSR connects directly to Postgres with a minimal role |
+| How RLS sees the Better Auth user | Pass a validated `user_id` from the SSR to `SECURITY DEFINER` functions |
+| Better Auth Bearer token for pipelines | Log in within the pipeline + extract the session cookie from the header |
+| Sending emails in Gen 3 (account verification) | GitHub login via Better Auth |
+| Header with the real IP behind the CDN | No trusted IP: global-only rate limit |
+| Postgres version and `pgcrypto` | IDs with `crypto.randomBytes` in Node |
+| vCPU consumption of a build | Deploys only when merging to `main` |
+| Whether the `*.amplify.app` subdomain can be chosen by name | Use the one assigned |
+| Whether a daily request counts as activity for the 7-day pause | Auto-resume in the cron (Phase 5) |
+| Whether Ultraman's load report breaks down status codes | `reveal_audit` + ticket for Ultraman |
 
-### Fase 1 — Datos y SQL
-Esquema, `CHECK`s, funciones (`create_secret`, `secret_status`, `reveal_secret`, `burn_secret`,
-`validate_api_key`, `purge_expired`), RLS y grants.
+### Phase 1 — Data and SQL
+Schema, `CHECK`s, functions (`create_secret`, `secret_status`, `reveal_secret`, `burn_secret`,
+`validate_api_key`, `purge_expired`), RLS and grants.
 
-### Fase 2 — Anti-abuso y almacenamiento
-Sección 6 completa.
+### Phase 2 — Anti-abuse and storage
+Section 6 in full.
 
-### Fase 3 — API y modo test
-Sección 7 completa.
+### Phase 3 — API and test mode
+Section 7 in full.
 
-### Fase 4 — Suite de Ultraman y CI
+### Phase 4 — Ultraman suite and CI
 
-Pipelines en `/ultraman`, todos con `finally:` que quema secretos y revoca claves; usuarios con email
-aleatorio por corrida:
+Pipelines in `/ultraman`, all with a `finally:` that burns secrets and revokes keys; users with a
+random email per run:
 
-1. Lectura única: crear → estado → revelar 200 → revelar 410.
-2. TTL: crear con 2 s → `wait` 3000 ms → revelar 410.
-3. RLS: A crea y ve su metadata; A no lee ciphertext vía Data API; B no ve ni quema lo de A; A quema.
-4. API keys: generar → crear secreto con la key → revocar → 401.
-5. Spike: secreto de 1 lectura, arrival rate alto. 200 y 410 válidos, threshold de cero 5xx.
-   Exactamente un 200: desglose de Ultraman si existe; si no, consulta a `reveal_audit` (`count = 1`).
-6. Abuso: tope de payload (422), rate limit (429), presupuesto agotado (503).
+1. Single read: create → status → reveal 200 → reveal 410.
+2. TTL: create with 2 s → `wait` 3000 ms → reveal 410.
+3. RLS: A creates and sees their metadata; A cannot read ciphertext via the Data API; B can neither see nor burn A's; A burns.
+4. API keys: generate → create a secret with the key → revoke → 401.
+5. Spike: 1-read secret, high arrival rate. 200 and 410 valid, threshold of zero 5xx.
+   Exactly one 200: Ultraman's breakdown if it exists; otherwise, a query to `reveal_audit` (`count = 1`).
+6. Abuse: payload cap (422), rate limit (429), exhausted budget (503).
 
-Notas: Ultraman no permite scripts, así que los pipelines mandan un ciphertext fijo y opaco; el
-cifrado real lo cubren los tests unitarios.
+Notes: Ultraman does not allow scripts, so the pipelines send a fixed, opaque ciphertext; real
+encryption is covered by the unit tests.
 
-**CI (GitHub Actions, cada PR):** `aws amplifygen3 local run` en Docker → `ultraman-app/run-action`
-→ reporte JUnit. Base nueva por corrida. Cero deploys a la nube por PR.
+**CI (GitHub Actions, every PR):** `aws amplifygen3 local run` in Docker → `ultraman-app/run-action`
+→ JUnit report. Fresh database per run. Zero cloud deploys per PR.
 
-**Prueba en la nube:** workflow manual con 20 reveals concurrentes contra preview, una vez por release.
+**Cloud test:** manual workflow with 20 concurrent reveals against preview, once per release.
 
-### Fase 5 — Operación en Basic
+### Phase 5 — Operating on Basic
 
-Cron diario (GitHub Actions):
-1. Llama a `/api/internal/purge` con un token que solo puede ejecutar la purga.
-2. Purga en lotes: `DELETE ... WHERE id IN (SELECT id FROM secrets WHERE expires_at < now()
-   LIMIT 1000 FOR UPDATE SKIP LOCKED)` hasta vaciar o agotar el tiempo.
-3. Si el backend responde pausado, `aws amplifygen3 backend resume` con rol OIDC limitado a eso.
+Daily cron (GitHub Actions):
+1. Calls `/api/internal/purge` with a token that can only execute the purge.
+2. Purges in batches: `DELETE ... WHERE id IN (SELECT id FROM secrets WHERE expires_at < now()
+   LIMIT 1000 FOR UPDATE SKIP LOCKED)` until empty or out of time.
+3. If the backend reports paused, `aws amplifygen3 backend resume` with an OIDC role limited to that.
 
-Pasar a Pro si CDN o BCU superan el 70 % del cupo, o si hace falta el WAF.
+Move to Pro if CDN or BCU exceed 70 % of the quota, or if the WAF is needed.
 
-### Fase 6 — Cliente y auditoría
-Módulo de cifrado con tests unitarios, `replaceState`, sección de auditoría en el README.
+### Phase 6 — Client and audit
+Encryption module with unit tests, `replaceState`, audit section in the README.
 
-**Orden:** 0 → (1 y 3 en paralelo) → 2 → 4 → 5 → 6. Estimación: 3-4 semanas a medio tiempo (sin medir).
+**Order:** 0 → (1 and 3 in parallel) → 2 → 4 → 5 → 6. Estimate: 3-4 weeks part-time (unmeasured).
 
-## 9. Fuera de alcance v1
+## 9. Out of scope for v1
 
-**Solo se comparte texto.** Sin archivos, imágenes ni binarios de ningún tipo, ni en v1 ni después
-(decisión del dueño, 19/12/2026).
+**Only text is shared.** No files, images or binaries of any kind, neither in v1 nor afterwards
+(owner's decision, 2026-12-19).
 
-Pagos, mails de negocio, workspaces multi-equipo, auditoría avanzada,
-contraseña secundaria sobre el link.
+Payments, business emails, multi-team workspaces, advanced auditing,
+secondary password on top of the link.
 
-## 10. Criterios de aceptación
+## 10. Acceptance criteria
 
-- Levanta de punta a punta con `aws amplifygen3 local run` y despliega sin errores en Basic.
-- En DevTools, ni el texto plano ni la clave salen en ninguna request.
-- Tests unitarios del módulo de cifrado.
-- Compartir el link en apps de mensajería no consume el secreto.
-- Todos los pipelines de Ultraman en verde local y en GitHub Actions.
-- Spike local sobre secreto de 1 lectura: exactamente un 200, resto 410, cero 5xx.
-- Llenar el presupuesto anónimo devuelve 503 sin pausar el backend.
-- `docs/ultraman-findings.md` con los hallazgos sobre Ultraman.
+- Comes up end to end with `aws amplifygen3 local run` and deploys without errors on Basic.
+- In DevTools, neither the plaintext nor the key appear in any request.
+- Unit tests for the encryption module.
+- Sharing the link in messaging apps does not consume the secret.
+- All Ultraman pipelines green locally and in GitHub Actions.
+- Local spike on a 1-read secret: exactly one 200, the rest 410, zero 5xx.
+- Filling the anonymous budget returns 503 without pausing the backend.
+- `docs/ultraman-findings.md` with the findings about Ultraman.
 
-## 11. Cuenta y costos
+## 11. Account and costs
 
-- Cuenta de AWS con **Paid plan** (el Free plan se cierra solo a los 6 meses), alerta de presupuesto
-  de USD 1. Amplify asigna Basic por defecto.
-- Costo esperado: $0. Lo único pago opcional es el dominio (`fosforo.dev`), comprado en un registrador
-  externo con DNS propio (Route 53 se cobra aparte).
-- Repo público → GitHub Actions sin costo.
+- AWS account with the **Paid plan** (the Free plan closes on its own after 6 months), USD 1 budget
+  alert. Amplify assigns Basic by default.
+- Expected cost: $0. The only optional paid item is the domain (`fosforo.dev`), bought from an
+  external registrar with its own DNS (Route 53 is billed separately).
+- Public repo → GitHub Actions at no cost.

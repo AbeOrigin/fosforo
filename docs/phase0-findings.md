@@ -1,283 +1,290 @@
-# Fase 0 — Hallazgos
+# Phase 0 — Findings
 
-Estado: `verificado` (con evidencia) · `plan B` · `pendiente`.
+Status: `verified` (with evidence) · `plan B` · `pending`.
 
-## 0.1 Herramientas — verificado (2026-12-19)
+## 0.1 Tools — verified (2026-12-19)
 
-| Herramienta | Versión |
+| Tool | Version |
 |---|---|
-| AWS CLI | `aws-cli/2.44.5 Python/3.14.10 Windows/11 exe/AMD64` (winget `Amazon.AWSCLI`, instalación de usuario en `%LOCALAPPDATA%\Programs\Amazon\AWSCLIV2`) |
-| Docker | 29.10.2 (daemon corriendo) |
+| AWS CLI | `aws-cli/2.44.5 Python/3.14.10 Windows/11 exe/AMD64` (winget `Amazon.AWSCLI`, user install in `%LOCALAPPDATA%\Programs\Amazon\AWSCLIV2`) |
+| Docker | 29.10.2 (daemon running) |
 | Node | v24.22.2 |
 
-Salida de `aws amplifygen3 help`. Los subcomandos son: `access-control`, `app`, `backend`, `branch`, `cache`,
+Output of `aws amplifygen3 help`. The subcommands are: `access-control`, `app`, `backend`, `branch`, `cache`,
 `create`, `db`, `deploy`, `deployment`, `domain`, `env`, `integration`, `local`, `logs`, `logs-config`,
 `migration`, `network`, `rollback`, `telemetry`, `templates`, `var`.
 
-Lo que dice la ayuda y todavía no se probó:
-- `local`: "offline, no credentials" (init, run, migrations). La Fase 0 local no necesita cuenta de AWS.
-- `create` crea la app en la nube y escribe `amplify.jsonc`. Necesita credenciales.
-- `templates`: plantillas de mails de auth. Es un indicio de que hay envío de mails (lo responde la 0.5).
-- `integration`: S3, DSQL, Bedrock, custom. **No usar** (restricción de Basic).
-- `telemetry`: recolección anónima de uso. **Viene activada por defecto** (verificado en la 0.2). Se desactiva con
-  `aws amplifygen3 telemetry disable` o con `AWS_AMPLIFY_TELEMETRY=0`.
+What the help says and has not been tested yet:
+- `local`: "offline, no credentials" (init, run, migrations). Local Phase 0 needs no AWS account.
+- `create` creates the app in the cloud and writes `amplify.jsonc`. It needs credentials.
+- `templates`: auth email templates. It hints that emails are sent (answered by 0.5).
+- `integration`: S3, DSQL, Bedrock, custom. **Do not use** (Basic restriction).
+- `telemetry`: anonymous usage collection. **Enabled by default** (verified in 0.2). Disable it with
+  `aws amplifygen3 telemetry disable` or with `AWS_AMPLIFY_TELEMETRY=0`.
 
-## 0.2 `local init` y `local run` — verificado (2026-12-19)
+## 0.2 `local init` and `local run` — verified (2026-12-19)
 
-`aws amplifygen3 local init --type fullstack --app fosforo-p0`, corrido en una carpeta vacía:
-- No hace llamadas a la nube ni pide credenciales. Avisa que sin `package.json` o `index.html` el `deploy` va a fallar.
-- Genera:
-  - `amplify.jsonc`: `name`, entornos `production` y `preview` vacíos, y `backend.auth.emailAndPassword.enabled: true`.
-    La auth está activa por defecto y es Better Auth (sin verificar el nombre: la config solo dice `auth`).
-  - `amplify.local.json`: nombre del proyecto local con un sufijo aleatorio (`fosforo-p0-e609f6`). Está en `.gitignore`.
-  - `.secrets/db_password`, también en `.gitignore`.
-  - `migrations/`, vacía. Las migraciones van ahí como `migrations/*.sql`.
-- No instaló paquetes porque no había `package.json`. Hay que repetir el init cuando exista la app Astro.
+`aws amplifygen3 local init --type fullstack --app fosforo-p0`, run in an empty folder:
+- It makes no cloud calls and asks for no credentials. It warns that without `package.json` or `index.html` the `deploy` will fail.
+- It generates:
+  - `amplify.jsonc`: `name`, empty `production` and `preview` environments, and `backend.auth.emailAndPassword.enabled: true`.
+    Auth is enabled by default and is Better Auth (unverified name: the config just says `auth`).
+  - `amplify.local.json`: local project name with a random suffix (`fosforo-p0-e609f6`). It is in `.gitignore`.
+  - `.secrets/db_password`, also in `.gitignore`.
+  - `migrations/`, empty. Migrations go there as `migrations/*.sql`.
+- It installed no packages because there was no `package.json`. The init has to be repeated once the Astro app exists.
 
-`aws amplifygen3 local run` usa la imagen `public.ecr.aws/k2e6k2x7/local` versión 1.2.1, verificada por firma
-(`revocation_checked: false` sin credenciales). Levanta dos contenedores, todos ligados solo a `127.0.0.1`:
+`aws amplifygen3 local run` uses the image `public.ecr.aws/k2e6k2x7/local` version 1.2.1, signature-verified
+(`revocation_checked: false` without credentials). It starts two containers, all bound only to `127.0.0.1`:
 
-| Servicio | Puerto local |
+| Service | Local port |
 |---|---|
-| Gateway del backend (Data API `/rest/<tabla>`) | 3001 (→ 8443 en el contenedor) |
+| Backend gateway (Data API `/rest/<table>`) | 3001 (→ 8443 in the container) |
 | Postgres (`postgresql://amplify_admin@localhost:5432/amplify`) | 5432 |
-| Consola local | 54323 |
-| Mailpit (atrapa mails), UI y SMTP | 8025 y 1025 |
+| Local console | 54323 |
+| Mailpit (catches emails), UI and SMTP | 8025 and 1025 |
 
-- El comando termina después de levantar el stack: los contenedores quedan corriendo hasta `local stop`.
-- **Acceso anónimo a la Data API:** header `apikey: hpk_v1.local` (la "publishable key"), con RLS aplicada.
-- **`service_role`:** request firmado con SigV4, que se saltea RLS. En local cualquier credencial firma.
-- Existe Mailpit, así que el backend envía mails de auth. En local se pueden leer por su API, lo que
-  sirve para que los pipelines verifiquen cuentas (lo confirma la 0.5).
-## 0.4 Base local y permisos del rol anónimo — verificado (2026-12-19)
+- The command exits after starting the stack: the containers keep running until `local stop`.
+- **Anonymous Data API access:** header `apikey: hpk_v1.local` (the "publishable key"), with RLS applied.
+- **`service_role`:** request signed with SigV4, which bypasses RLS. Locally any credential signs.
+- Mailpit exists, so the backend sends auth emails. Locally they can be read through its API, which
+  lets pipelines verify accounts (confirmed in 0.5).
+## 0.4 Local database and anonymous role permissions — verified (2026-12-19)
 
-**Postgres 17.12** (`x86_64-amazon-linux-gnu`). Extensiones disponibles sin instalar: `pgcrypto` 1.3,
+**Postgres 17.12** (`x86_64-amazon-linux-gnu`). Extensions available without installing: `pgcrypto` 1.3,
 `uuid-ossp`, `pg_stat_statements`.
 
-- **`pgcrypto`:** `amplify_admin` lo puede instalar con `create extension pgcrypto schema extensions`
-  (probado dentro de una transacción con rollback). Un ID de 128 bits en base64url sale así:
-  `rtrim(translate(encode(extensions.gen_random_bytes(16),'base64'),'+/','-_'),'=')`, y da 22 caracteres.
-  → **Plan A para los IDs: en SQL.** Sin verificar: que el rol que corre las migraciones
-  (`amplify_migration`, `NOINHERIT`) también pueda instalarlo. Se ve en la primera migración real.
+- **`pgcrypto`:** `amplify_admin` can install it with `create extension pgcrypto schema extensions`
+  (tested inside a transaction with rollback). A 128-bit base64url ID comes out like this:
+  `rtrim(translate(encode(extensions.gen_random_bytes(16),'base64'),'+/','-_'),'=')`, and gives 22 characters.
+  → **Plan A for IDs: in SQL.** Unverified: that the role that runs migrations
+  (`amplify_migration`, `NOINHERIT`) can also install it. This shows up in the first real migration.
 
-**Roles** (estilo PostgREST). `authenticator` entra a la base y cambia a `anon`, `authenticated` o
-`service_role`. `service_role` y `amplify_admin` tienen `BYPASSRLS`.
+**Roles** (PostgREST style). `authenticator` logs into the database and switches to `anon`, `authenticated` or
+`service_role`. `service_role` and `amplify_admin` have `BYPASSRLS`.
 
-**Helpers de auth** en el esquema `auth`: `auth.uid()` (text), `auth.role()`, `auth.email()` y `auth.jwt()`.
-La plantilla de migración usa `owner_id text default auth.uid()` y políticas
-`(select auth.uid()) = owner_id`. → RLS ve directamente al usuario de la sesión. Falta probarlo con un
-usuario real en la 0.5.
+**Auth helpers** in the `auth` schema: `auth.uid()` (text), `auth.role()`, `auth.email()` and `auth.jwt()`.
+The migration template uses `owner_id text default auth.uid()` and policies
+`(select auth.uid()) = owner_id`. → RLS sees the session user directly. Still to be tested with a
+real user in 0.5.
 
-**Lo que hace la plataforma sola:**
-- Event triggers en `ddl_command_end`. `amplify_auto_enable_rls` activa RLS en cada tabla nueva.
-  `amplify_views_security_invoker` pone las vistas como `security_invoker`. Además hay uno que rechaza
-  nombres de esquema reservados.
-- Privilegios por defecto en `public`: las tablas, secuencias y funciones nuevas le dan permisos solo a
-  `service_role` y `amplify_admin`. **Ni `anon` ni `authenticated` reciben nada**, ni siquiera `EXECUTE`
-  de funciones, porque el `PUBLIC` está sacado de los privilegios por defecto.
-- `local migration apply` avisa (`no_api_grant`) cuando una tabla no tiene grants para la API. Es
-  informativo y no falla.
+**What the platform does on its own:**
+- Event triggers on `ddl_command_end`. `amplify_auto_enable_rls` enables RLS on every new table.
+  `amplify_views_security_invoker` sets views to `security_invoker`. There is also one that rejects
+  reserved schema names.
+- Default privileges in `public`: new tables, sequences and functions grant permissions only to
+  `service_role` and `amplify_admin`. **Neither `anon` nor `authenticated` gets anything**, not even `EXECUTE`
+  on functions, because `PUBLIC` is removed from the default privileges.
+- `local migration apply` warns (`no_api_grant`) when a table has no grants for the API. It is
+  informational and does not fail.
 
-**Prueba de la Data API** con la migración descartable `probe_anon_execute`: una tabla sin grants, una
-función `SECURITY DEFINER` con `grant execute ... to anon`, y otra función sin grant.
+**Data API test** with the disposable migration `probe_anon_execute`: a table without grants, a
+`SECURITY DEFINER` function with `grant execute ... to anon`, and another function without a grant.
 
-| Request | Resultado |
+| Request | Result |
 |---|---|
 | anon `GET /rest/probe_secrets` | **401** `42501 permission denied for table` |
-| anon `POST /rest/rpc/probe_status` | **200** `1`: la función lee la tabla con los permisos de su dueño |
-| anon `GET /rest/rpc/probe_status?p_id=a` | 200. PostgREST permite GET en funciones `stable`; las volátiles solo van por POST |
-| anon `POST /rest/rpc/probe_hidden` (sin grant) | **401** `permission denied for function` |
+| anon `POST /rest/rpc/probe_status` | **200** `1`: the function reads the table with its owner's permissions |
+| anon `GET /rest/rpc/probe_status?p_id=a` | 200. PostgREST allows GET on `stable` functions; volatile ones only go through POST |
+| anon `POST /rest/rpc/probe_hidden` (no grant) | **401** `permission denied for function` |
 | anon `probe_whoami` | `current_user = anon`, `auth.uid() = null`, `auth.role() = anon` |
-| sin `apikey` | 401 `invalid_credential` |
-| `service_role` (SigV4) `GET /rest/probe_secrets` | 200 con las filas: se saltea grants y RLS |
-| anon `GET /rest/` | 200: el esquema OpenAPI es público y lista las funciones expuestas |
+| no `apikey` | 401 `invalid_credential` |
+| `service_role` (SigV4) `GET /rest/probe_secrets` | 200 with the rows: it bypasses grants and RLS |
+| anon `GET /rest/` | 200: the OpenAPI schema is public and lists the exposed functions |
 
-→ **Plan A confirmado: el rol anónimo se puede limitar a `EXECUTE` de funciones puntuales.** No hace
-falta cerrar la Data API.
+→ **Plan A confirmed: the anonymous role can be limited to `EXECUTE` on specific functions.** There is no need
+to close the Data API.
 
-Consecuencias de diseño:
-- Toda función nueva necesita su `grant execute ... to anon/authenticated` explícito. Sin el grant, la
-  API devuelve 401, así que conviene un test por función.
-- `reveal_secret` y `burn_secret` tienen que ser `volatile` (el default) para que no se puedan llamar por GET.
-- Los nombres de las funciones públicas quedan visibles en `/rest/`. No es un problema, porque el repo
-  es público.
-- La Data API devuelve **401** donde el spec esperaba 403 o 404. Si el SSR pasa respuestas de la Data API
-  tal cual, hay que traducir los códigos. Esto se decide en la Fase 3.
+Design consequences:
+- Every new function needs its explicit `grant execute ... to anon/authenticated`. Without the grant, the
+  API returns 401, so a test per function is advisable.
+- `reveal_secret` and `burn_secret` have to be `volatile` (the default) so they can't be called through GET.
+- The names of the public functions are visible at `/rest/`. That is not a problem, because the repo
+  is public.
+- The Data API returns **401** where the spec expected 403 or 404. If the SSR passes Data API responses
+  through as they are, the codes have to be translated. This is decided in Phase 3.
 
-## 0.3 SDK y adaptador de Astro — verificado (2026-12-19)
+## 0.3 SDK and Astro adapter — verified (2026-12-19)
 
-Con un `package.json` presente, `local init --type fullstack` instala cuatro paquetes (todos en 1.0.0):
-`@aws-amplifygen3/backend-client-js`, `auth-js`, `postgrest-js` y `db-js`. También agrega a `amplify.jsonc`
-un bloque `deploy` con `npm ci`, `npm run build` y `output_directory: dist`. **No instala el adaptador
-de Astro**: existe en npm como `@aws-amplifygen3/adapter-astro` 1.0.1 (peer `astro >=5`; la app de
-prueba tiene Astro 7.5.2). Los READMEs no dicen nada: la documentación está en los `.d.ts`.
+With a `package.json` present, `local init --type fullstack` installs four packages (all at 1.0.0):
+`@aws-amplifygen3/backend-client-js`, `auth-js`, `postgrest-js` and `db-js`. It also adds to `amplify.jsonc`
+a `deploy` block with `npm ci`, `npm run build` and `output_directory: dist`. **It does not install the Astro
+adapter**: it exists on npm as `@aws-amplifygen3/adapter-astro` 1.0.1 (peer `astro >=5`; the test app
+has Astro 7.5.2). The READMEs say nothing: the documentation is in the `.d.ts` files.
 
-| Paquete | Para qué |
+| Package | Purpose |
 |---|---|
-| `backend-client-js` | `createClient(url, publishableKey)` o `createClientFromEnv()`, que lee `AMPLIFY_BACKEND_URL` y `AMPLIFY_BACKEND_PUBLISHABLE_KEY`. Expone `.from()` y `.rpc()` (estilo supabase-js, por encima de `@supabase/postgrest-js`) y `.auth`. El mismo cliente es `anon` antes del login y `authenticated` después |
-| `auth-js` | Better Auth del lado del cliente (`signUp.email`, `signIn.email`, `getSession`). Del lado del servidor: `createServerAuth` lee la sesión de las cookies del request (para el SSR) y `createServerAdmin` administra usuarios como `service_role` (listar, borrar, banear, revocar sesiones) |
-| `postgrest-js` | El query builder |
-| `db-js` | Credenciales cortas de Postgres para un driver directo (`pg` o `postgres.js`). Es el camino del plan B si alguna vez hace falta salir de la Data API |
+| `backend-client-js` | `createClient(url, publishableKey)` or `createClientFromEnv()`, which reads `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY`. Exposes `.from()` and `.rpc()` (supabase-js style, on top of `@supabase/postgrest-js`) and `.auth`. The same client is `anon` before login and `authenticated` after |
+| `auth-js` | Client-side Better Auth (`signUp.email`, `signIn.email`, `getSession`). Server-side: `createServerAuth` reads the session from the request cookies (for SSR) and `createServerAdmin` manages users as `service_role` (list, delete, ban, revoke sessions) |
+| `postgrest-js` | The query builder |
+| `db-js` | Short-lived Postgres credentials for a direct driver (`pg` or `postgres.js`). It is the plan B path if we ever need to leave the Data API |
 
-- `service_role` desde el servidor: `createClient(url, { awsCredentialsProvider })`, con SigV4 y sin key.
-  En local firma con credenciales de mentira.
-- Modos de sesión: `cookie` (backend en el mismo host) o `token` (en otro host, por header). En Node
-  conviene `authMode: 'token'` con `sessionStore: 'memory'`.
-- `auth.locale` hace que los mails y los errores de auth salgan en `es` o `en`. Sirve para el bilingüe.
+- `service_role` from the server: `createClient(url, { awsCredentialsProvider })`, with SigV4 and no key.
+  Locally it signs with fake credentials.
+- Session modes: `cookie` (backend on the same host) or `token` (on another host, via header). In Node,
+  `authMode: 'token'` with `sessionStore: 'memory'` is the way to go.
+- `auth.locale` makes auth emails and errors come out in `es` or `en`. Useful for bilingual support.
 
-## 0.5 Better Auth — verificado en local (2026-12-19)
+## 0.5 Better Auth — verified locally (2026-12-19)
 
-Probado de dos formas: con el SDK desde Node, registrando cada request HTTP, y a mano con `curl`,
-como lo va a hacer Ultraman.
+Tested in two ways: with the SDK from Node, logging every HTTP request, and by hand with `curl`,
+as Ultraman will do it.
 
-**Flujo HTTP para los pipelines** (todos los requests llevan `apikey: <publishable key>`):
-1. `POST /auth/sign-up/email` `{email, password, name}` → 200 con `{token, user}` y
-   `set-cookie: amplifygen3.session_token=...` (7 días, HttpOnly). Entra directo: `autoSignIn` viene en true.
-2. `POST /auth/sign-in/email` `{email, password}` → igual que el paso 1.
-3. `GET /auth/token` con la sesión en `Cookie: amplifygen3.session_token=...` o en el header
-   `x-amplifygen3-session: amplifygen3.session_token=...` → `{ "token": "<JWT>" }`. No necesita `Origin`.
-4. `Authorization: Bearer <JWT>` junto con la `apikey` en `/rest/*` → rol `authenticated`.
+**HTTP flow for the pipelines** (every request carries `apikey: <publishable key>`):
+1. `POST /auth/sign-up/email` `{email, password, name}` → 200 with `{token, user}` and
+   `set-cookie: amplifygen3.session_token=...` (7 days, HttpOnly). You're signed in right away: `autoSignIn` is true.
+2. `POST /auth/sign-in/email` `{email, password}` → same as step 1.
+3. `GET /auth/token` with the session in `Cookie: amplifygen3.session_token=...` or in the header
+   `x-amplifygen3-session: amplifygen3.session_token=...` → `{ "token": "<JWT>" }`. It doesn't need `Origin`.
+4. `Authorization: Bearer <JWT>` together with the `apikey` on `/rest/*` → `authenticated` role.
 
-**El JWT:** ES256, dura **15 min** (900 s). Claims: `sub`, `email`, `email_verified`, `name`, `role`
-(`authenticated`), `sid`, `iss`, `aud` (la URL del backend), `iat` y `exp`.
-→ **Plan A: hay token Bearer.** Ultraman puede extraer `token` del JSON del paso 3 y no necesita la cookie.
-Hay que ver si Ultraman sabe extraer un valor de `set-cookie` o del body del paso 1; si no, se anota en findings.
+**The JWT:** ES256, lasts **15 min** (900 s). Claims: `sub`, `email`, `email_verified`, `name`, `role`
+(`authenticated`), `sid`, `iss`, `aud` (the backend URL), `iat` and `exp`.
+→ **Plan A: a Bearer token exists.** Ultraman can extract `token` from the JSON of step 3 and doesn't need the cookie.
+We still have to see whether Ultraman can extract a value from `set-cookie` or from the body of step 1; if not, it goes in findings.
 
-**RLS:** con el Bearer, `auth.uid()` devuelve el `id` del usuario de Better Auth y `current_user` es
-`authenticated`. → **Plan A: RLS ve directamente al usuario** con `owner_id text default auth.uid()`.
+**RLS:** with the Bearer, `auth.uid()` returns the Better Auth user `id` and `current_user` is
+`authenticated`. → **Plan A: RLS sees the user directly** with `owner_id text default auth.uid()`.
 
-**Errores:**
-- Bearer sin `apikey` → 401 `invalid_credential`.
-- Bearer inválido → 401 `bearer token not accepted`.
-- `Authorization: Bearer ` vacío → se trata como `anon`.
+**Errors:**
+- Bearer without `apikey` → 401 `invalid_credential`.
+- Invalid Bearer → 401 `bearer token not accepted`.
+- Empty `Authorization: Bearer ` → treated as `anon`.
 
-**Diferencias del entorno local** (la nube no se probó):
-- Después de `POST /auth/sign-out`, **el JWT sigue sirviendo en local** hasta que vence. Según los tipos
-  del SDK, el backend desplegado lo rechaza cuando la sesión deja de existir.
-- El rate limit de los endpoints de auth está **apagado en local** y **prendido en la nube** (dice el schema).
-  Los pipelines que crean usuarios en preview lo van a sentir.
+**Local environment differences** (the cloud was not tested):
+- After `POST /auth/sign-out`, **the JWT still works locally** until it expires. According to the SDK
+  types, the deployed backend rejects it once the session no longer exists.
+- The rate limit on the auth endpoints is **off locally** and **on in the cloud** (per the schema).
+  Pipelines that create users in preview will feel it.
 
-**Mails** (config en `auth-config.schema.json` del CLI):
-- Por defecto **no se manda ningún mail**: `emailVerified: false`, y se puede iniciar sesión igual.
-  Mailpit quedó con 0 mensajes.
-- `emailAndPassword.requireEmailVerification: true` obliga a verificar antes de iniciar sesión y manda el
-  mail en el registro. `emailVerification.sendOnSignUp` y `sendOnSignIn` lo controlan por separado.
-- `platform.customEmail.smtp` es para usar un proveedor propio, y es opcional. Eso sugiere que la nube
-  tiene un remitente propio de la plataforma. **Sin verificar**, y sin datos de su cuota.
-- También están disponibles magic link, email OTP, passkeys, 2FA, OAuth (GitHub y genéricos) y páginas
-  de login hospedadas (`platform.hostedUi`, apagadas por defecto).
+**Emails** (config in the CLI's `auth-config.schema.json`):
+- By default **no email is sent**: `emailVerified: false`, and you can sign in anyway.
+  Mailpit stayed at 0 messages.
+- `emailAndPassword.requireEmailVerification: true` forces verification before signing in and sends the
+  email at sign-up. `emailVerification.sendOnSignUp` and `sendOnSignIn` control it separately.
+- `platform.customEmail.smtp` is for using your own provider, and is optional. That suggests the cloud
+  has a platform sender of its own. **Unverified**, and with no data on its quota.
+- Also available are magic link, email OTP, passkeys, 2FA, OAuth (GitHub and generic) and hosted
+  login pages (`platform.hostedUi`, off by default).
 
-## 0.8 Spike con Ultraman contra local — verificado (2026-12-19)
+## 0.8 Spike with Ultraman against local — verified (2026-12-19)
 
-Prueba con una migración descartable: `probe_create` (1 lectura) y `probe_reveal`, que hace el
-`UPDATE … RETURNING` de la §4.3, el `DELETE` cuando queda en 0, y `raise sqlstate 'PT410'` cuando no
-hay fila. Load test de Ultraman: `before` crea el secreto, y el escenario `rate: 100` por 1 s revela.
+Test with a disposable migration: `probe_create` (1 read) and `probe_reveal`, which does the
+`UPDATE … RETURNING` of §4.3, the `DELETE` when it reaches 0, and `raise sqlstate 'PT410'` when there is
+no row. Ultraman load test: `before` creates the secret, and the `rate: 100` scenario for 1 s reveals.
 
-| Corrida | Iteraciones | 2xx | 4xx | 5xx |
+| Run | Iterations | 2xx | 4xx | 5xx |
 |---|---|---|---|---|
 | Ultraman 1.1.1, `rate: 100, for: 1s` | 53 | 1 | 52 | 0 |
-| Ultraman 1.1.1, salto a 100/s y 1 s sostenido | 97 | 1 | 96 | 0 |
-| Ultraman 1.11.0, igual que la anterior | 96 | 1 | 95 | 0 |
-| Ultraman 1.12.0, igual que la anterior | 98 | 1 | 97 | 0 |
+| Ultraman 1.1.1, jump to 100/s and 1 s sustained | 97 | 1 | 96 | 0 |
+| Ultraman 1.11.0, same as above | 96 | 1 | 95 | 0 |
+| Ultraman 1.12.0, same as above | 98 | 1 | 97 | 0 |
 
-→ **La invariante se cumple en local**, y la fila no existe al final.
-→ **El reporte de Ultraman desglosa los códigos por clase y por paso**, pero no permite exigirlos con
-un threshold. Hace falta un rodeo: leer el `--json` en el CI o usar `reveal_audit`. Detalles en
-`docs/ultraman-findings.md` (U1 a U5).
+→ **The invariant holds locally**, and the row doesn't exist at the end.
+→ **The Ultraman report breaks codes down by class and by step**, but doesn't let you require them with a
+threshold. A workaround is needed: read the `--json` in CI or use `reveal_audit`. Details in
+`docs/ultraman-findings.md` (U1 to U5).
 
-**Verificar desde el servidor** (la idea del dueño): cada reveal exitoso se anota en una tabla de
-auditoría, y un bloque `after` del load test le pregunta al servidor cuántos hubo.
-- La consulta funciona: `reveals = 1` y la fila no existe.
-- Pero Ultraman **no falla la corrida** cuando un assert del `after` falla (U7): exit 0, JUnit sin fallas.
-- → Para el CI, la cuenta del servidor (`reveal_audit` en `TEST_MODE`) más un script de una línea que lea
-  el `--json` es el control que de verdad puede fallar. El `after` queda como evidencia visible en el reporte.
+**Verifying from the server** (the owner's idea): each successful reveal is recorded in an audit table,
+and a load test `after` block asks the server how many there were.
+- The query works: `reveals = 1` and the row doesn't exist.
+- But Ultraman **does not fail the run** when an `after` assert fails (U7): exit 0, JUnit with no failures.
+- → For CI, the server-side count (`reveal_audit` in `TEST_MODE`) plus a one-line script that reads the
+  `--json` is the check that can actually fail. The `after` stays as visible evidence in the report.
 
-Otros hallazgos de esta prueba:
-- **Error en el spec:** el `CHECK reads_left BETWEEN 1 AND 50` de la §5 hace fallar la última lectura,
-  porque el `UPDATE` deja la fila en 0 antes del `DELETE` (error `23514`, HTTP 400). Tiene que ser
-  `BETWEEN 0 AND 50`, con el mínimo de 1 validado en `create_secret`. Corregido en el spec.
-- **La Data API puede devolver 410:** `raise sqlstate 'PT410'` sale como `HTTP 410` con
-  `{"code":"PT410"}`. Así el reveal podría ir directo a la Data API sin pasar por el SSR. Queda para D1
-  y la Fase 3.
-- **Una función `volatile` llamada por GET devuelve 503 `DB_UNAVAILABLE`**, con un mensaje engañoso
-  ("Aurora failover"). Igual no se ejecuta, que es lo que importa, pero el código confunde.
-- **La Data API no manda `Cache-Control: no-store`.** Si se la usa directo, el `no-store` de la §7 no se cumple solo.
+Other findings from this test:
+- **Spec error:** the `CHECK reads_left BETWEEN 1 AND 50` in §5 makes the last read fail,
+  because the `UPDATE` leaves the row at 0 before the `DELETE` (error `23514`, HTTP 400). It has to be
+  `BETWEEN 0 AND 50`, with the minimum of 1 validated in `create_secret`. Fixed in the spec.
+- **The Data API can return 410:** `raise sqlstate 'PT410'` comes out as `HTTP 410` with
+  `{"code":"PT410"}`. So reveal could go straight to the Data API without going through the SSR. Left for D1
+  and Phase 3.
+- **A `volatile` function called through GET returns 503 `DB_UNAVAILABLE`**, with a misleading message
+  ("Aurora failover"). It still isn't executed, which is what matters, but the code is confusing.
+- **The Data API doesn't send `Cache-Control: no-store`.** If it's used directly, the `no-store` of §7 isn't met on its own.
 
-## 0.7 Pausa por inactividad y por almacenamiento — plan B (2026-12-19)
+## 0.7 Inactivity and storage pause — plan B (2026-12-19)
 
-Fuentes: la ayuda de `aws amplifygen3 backend resume` y la documentación oficial
+Sources: the help for `aws amplifygen3 backend resume` and the official documentation
 ([backend-capacity](https://docs.aws.amazon.com/amplify/latest/userguide/backend-capacity.md),
 [pricing](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.md)).
 
-**Inactividad:**
-- En Basic, el backend se pausa "after 7 days of inactivity". Está documentado.
-- **Qué cuenta como actividad: no está documentado.** No se sabe si cuentan los requests a `/rest` y
-  `/auth`, las conexiones a la base, los deploys o las llamadas del CLI. `aws amplifygen3 app get` muestra
-  un campo "Last used", pero no está definido.
-- Un backend pausado no atiende requests, y un request no lo reanuda. Se reanuda solo con
-  `aws amplifygen3 backend resume` (corre en segundo plano; `app get` muestra `READY` cuando terminó).
-  No hay comando para pausar.
-- La siesta de 5 minutos es otra cosa: el próximo request la despierta en segundos.
+**Inactivity:**
+- On Basic, the backend is paused "after 7 days of inactivity". It is documented.
+- **What counts as activity: not documented.** It is unknown whether requests to `/rest` and
+  `/auth`, database connections, deploys or CLI calls count. `aws amplifygen3 app get` shows
+  a "Last used" field, but it isn't defined.
+- A paused backend doesn't serve requests, and a request doesn't resume it. It is only resumed with
+  `aws amplifygen3 backend resume` (runs in the background; `app get` shows `READY` when done).
+  There is no command to pause.
+- The 5-minute nap is a different thing: the next request wakes it up in seconds.
 
-→ **Plan B, como prevé el spec:** el cron diario (Fase 6) hace la purga y además consulta
-`aws amplifygen3 app get`. Si el backend está pausado, corre `backend resume`, con un rol OIDC limitado a
-`app get` y `backend resume`. Pendiente para el primer deploy: hacer un request diario y ver si mueve
-"Last used". Si lo mueve, el resume casi nunca va a hacer falta.
+→ **Plan B, as the spec foresees:** the daily cron (Phase 6) does the purge and also queries
+`aws amplifygen3 app get`. If the backend is paused, it runs `backend resume`, with an OIDC role limited to
+`app get` and `backend resume`. Pending for the first deploy: make one request per day and see whether it moves
+"Last used". If it does, the resume will almost never be needed.
 
-**Almacenamiento: más grave de lo que decía el CLAUDE.md:**
-- La pausa salta cuando una rama llega a **1 GiB** en Basic (10 GiB en Pro). El cupo en GB-mes (1 por rama,
-  2 por cuenta) no pausa: lo que pausa es el tamaño.
-- **Un backend pausado por almacenamiento no se puede reanudar** (lo dice el CLI). Las únicas salidas son
-  **borrar la rama**, o sea perder todos los datos, o **pasar a un plan con más límite** y después correr
-  `backend resume`. El reset mensual no lo libera.
-- No está documentado si se pueden borrar datos con el backend pausado. Hay que asumir que no.
-- Tampoco hay aviso antes de la pausa (ni mail ni eventos), ni una métrica documentada del tamaño de la base por rama.
+**Storage: more serious than CLAUDE.md said:**
+- The pause triggers when a branch reaches **1 GiB** on Basic (10 GiB on Pro). The GB-month quota (1 per branch,
+  2 per account) doesn't pause: what pauses is the size.
+- **A backend paused for storage can't be resumed** (the CLI says so). The only ways out are
+  **deleting the branch**, that is, losing all the data, or **moving to a plan with a higher limit** and then running
+  `backend resume`. The monthly reset doesn't free it.
+- It is not documented whether data can be deleted while the backend is paused. Assume it can't.
+- There is also no warning before the pause (no email or events), nor a documented metric for the database size per branch.
 
-→ **Consecuencia de diseño:** llegar a 1 GiB en producción obliga a borrar la rama o a pasar a Pro.
-El presupuesto de 400 MB de la §6 (que corta las altas al 60 y al 85 %) **no es opcional**. Además,
-la app tiene que medir su propio tamaño: `pg_database_size` o `pg_total_relation_size` desde
-`storage_usage` o el cron, porque la plataforma no lo avisa. Lo sumo a la Fase 5.
+→ **Design consequence:** reaching 1 GiB in production forces deleting the branch or moving to Pro.
+The 400 MB budget of §6 (which cuts off sign-ups at 60 and 85 %) is **not optional**. In addition,
+the app has to measure its own size: `pg_database_size` or `pg_total_relation_size` from
+`storage_usage` or the cron, because the platform doesn't warn. I'm adding it to Phase 5.
 
-**Otras pausas en Basic:**
-- **BCU-horas** (100 por backend y por mes): pausa el backend hasta el día 1 (UTC). Después hay que correr
-  `backend resume`, porque no vuelve solo.
-- **vCPU-hora y memoria de cómputo:** no pausa el backend. Frena el SSR y los builds hasta el reset.
-- **1 M de requests de CDN o 100 GB de transferencia:** deja de servir el sitio, no el backend, hasta el
-  próximo ciclo.
+**Other pauses on Basic:**
+- **BCU-hours** (100 per backend per month): pauses the backend until the 1st (UTC). After that you have to run
+  `backend resume`, because it doesn't come back on its own.
+- **Compute vCPU-hours and memory:** doesn't pause the backend. It stops the SSR and builds until the reset.
+- **1 M CDN requests or 100 GB transfer:** stops serving the site, not the backend, until the
+  next cycle.
 
-**Decidido (D5):** se exige verificar el mail. Los pipelines leen el mail de Mailpit
-(`GET :8025/api/v1/messages`) y siguen el link. Que Ultraman pueda encadenar eso se prueba en la Fase 7.
+**Decided (D5):** email verification is required. The pipelines read the email from Mailpit
+(`GET :8025/api/v1/messages`) and follow the link. Whether Ultraman can chain that is tested in Phase 7.
 
-## 0.9 Decisiones — cerrado (2026-12-19)
+## 0.9 Decisions — closed (2026-12-19)
 
-D1 a D5 están en `docs/PLAN.md` y aplicadas al spec (§4.1, §4.2, §6, §7).
+D1 to D5 are in `docs/PLAN.md` and applied to the spec (§4.1, §4.2, §6, §7).
 
-## Estado de la Fase 0
+## Phase 0 status
 
-| Punto del spec | Estado | Dónde |
+| Spec item | Status | Where |
 |---|---|---|
-| Rol anónimo limitado a `EXECUTE` | verificado (plan A) | §0.4 |
-| RLS ve al usuario de Better Auth | verificado (plan A) | §0.5 |
-| Token Bearer para los pipelines | verificado (plan A) | §0.5 |
-| Envío de mails (verificación de cuenta) | local verificado (Mailpit); nube **pendiente** | §0.5, Fase 6 |
-| Header con la IP real detrás del CDN | **pendiente**, necesita deploy; plan B: límite solo global | Fase 6 |
-| Postgres y `pgcrypto` | verificado: 17.12, IDs en SQL | §0.4 |
-| vCPU de un build | **pendiente**, necesita deploy; ya se decidió deployar solo al mergear | Fase 6 |
-| Subdominio `*.amplify.app` por nombre | **pendiente**, necesita deploy | Fase 6 |
-| Un request diario evita la pausa de 7 días | no documentado → plan B: resume en el cron | §0.7 |
-| El reporte de carga de Ultraman desglosa códigos | por clase sí, exigirlos no → `reveal_audit` + script | §0.8, `ultraman-findings.md` |
-| Instancias de la función de cómputo | **pendiente**, necesita deploy; D3 ya asume el peor caso | Fase 6 |
+| Anonymous role limited to `EXECUTE` | verified (plan A) | §0.4 |
+| RLS sees the Better Auth user | verified (plan A) | §0.5 |
+| Bearer token for the pipelines | verified (plan A) | §0.5 |
+| Email sending (account verification) | local verified (Mailpit); cloud **pending** | §0.5, Phase 6 |
+| Header with the real IP behind the CDN | **pending**, needs deploy; plan B: global limit only | Phase 6 |
+| Postgres and `pgcrypto` | verified: 17.12, IDs in SQL | §0.4 |
+| vCPU of a build | **pending**, needs deploy; already decided to deploy only on merge | Phase 6 |
+| `*.amplify.app` subdomain by name | **pending**, needs deploy | Phase 6 |
+| One request per day avoids the 7-day pause | not documented → plan B: resume in the cron | §0.7 |
+| Ultraman's load report breaks down codes | by class yes, enforcing them no → `reveal_audit` + script | §0.8, `ultraman-findings.md` |
+| Compute function instances | **pending**, needs deploy; D3 already assumes the worst case | Phase 6 |
 
-Todo lo que se podía resolver en local está cerrado. Los pendientes necesitan un deploy a la nube y
-pasan a la Fase 6, cada uno con su plan B decidido, así que no bloquean las Fases 1 a 5.
+Everything that could be resolved locally is closed. The pending items need a cloud deploy and
+move to Phase 6, each with its plan B decided, so they don't block Phases 1 to 5.
 
-## Hallazgos durante la Fase 1 (2026-12-19)
+## Findings during Phase 1 (2026-12-19)
 
-- **`local init` con el adaptador instalado** escribe `output_directory: ".amplify"` en `amplify.jsonc` (sin el
-  adaptador escribía `dist`). `local run` arranca el dev server con `npm run dev -- --port 4321` y le pasa
-  `AMPLIFY_BACKEND_URL` y `AMPLIFY_BACKEND_PUBLISHABLE_KEY`. El primer `local run` aplicó las migraciones y
-  avisó `no_api_grant` por `secrets`, que es lo buscado.
-- **`astro build` se queda sin memoria en Windows** (heap de 4 GB, exit 134) en el paso "Generating compute
-  bundle" del adaptador 1.0.1. El adaptador traza las dependencias con `@vercel/nft` usando como `base` la raíz
-  del disco (`C:\`). El `dev` no se ve afectado. Para ver si pasa en Linux, el CI corre `npm run build` en un
-  job aparte. Si también falla ahí, bloquea el deploy de la Fase 6.
+- **`local init` with the adapter installed** writes `output_directory: ".amplify"` in `amplify.jsonc` (without the
+  adapter it wrote `dist`). `local run` starts the dev server with `npm run dev -- --port 4321` and passes it
+  `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY`. The first `local run` applied the migrations and
+  warned `no_api_grant` for `secrets`, which is intended.
+- **`astro build` runs out of memory on Windows** (4 GB heap, exit 134) in the "Generating compute
+  bundle" step of adapter 1.0.1. The adapter traces dependencies with `@vercel/nft` using the disk root
+  (`C:\`) as `base`. `dev` is not affected. To see whether it happens on Linux, CI runs `npm run build` in a separate
+  job. If it fails there too, it blocks the Phase 6 deploy.
+- **API routes prerendered by default.** With `output: "server"` and the adapter, once there are
+  pages with `prerender = true`, endpoints without `export const prerender = false` receive an empty request
+  (no headers or body) in `astro dev`. Now every endpoint declares it explicitly. The cause was not investigated.
+- **`pgcrypto` from a migration:** `create extension if not exists pgcrypto schema extensions` works with
+  the migrations role (it was the unverified point in §0.4).
+- **`astro build` on Linux does pass** (`build` job of PR 1's CI): the memory problem is Windows-only.
+- **Applied migrations are checksummed.** Editing a migration that was already applied (even just its comments) makes `local run` fail with `migration_failed` / `checksum_mismatch`. Locally, `aws amplifygen3 local reset --yes` drops the data and replays them. Once a migration has reached a cloud backend, never edit it: write a new one. (Hit on 2026-12-20 when translating the SQL comments to English; nothing had been deployed yet.)

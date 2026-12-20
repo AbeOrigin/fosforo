@@ -1,5 +1,5 @@
 name: spike fails
-description: "U7: el after exige 2 reveals, hay 1; el assert falla pero la corrida sale con exit 0"
+description: "U7: the after block expects 2 reveals, there is 1; the assert fails but the run exits with 0"
 before: { block: seed }
 after: { block: verify, with: { expected: 2 } }
 scenarios:

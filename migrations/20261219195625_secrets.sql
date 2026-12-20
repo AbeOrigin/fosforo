@@ -1,6 +1,6 @@
--- Tabla de secretos (Fase 1: columnas mínimas).
--- Los CHECK de la §5 del spec llegan en la Fase 2 con su propia migración.
--- Sin grants: ni anon ni authenticated leen la tabla; todo pasa por funciones SECURITY DEFINER.
+-- Secrets table (phase 1: minimal columns).
+-- The CHECKs from spec §5 arrive in phase 2 with their own migration.
+-- No grants: neither anon nor authenticated read the table; everything goes through SECURITY DEFINER functions.
 
 create table public.secrets (
   id          text primary key,

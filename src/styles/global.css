@@ -1,0 +1,245 @@
+/* Fósforo design-system tokens (docs/design/ds/project/tokens.json).
+   Night is the default theme; day is selected with data-theme="dia" on <html>. */
+:root {
+  color-scheme: dark;
+  --bg: #0B1A28;
+  --panel: #13283B;
+  --field: #06111C;
+  --ink: #E6EAEC;
+  --ink-muted: #AEB9BF;
+  --line: #8FA3B2;
+  --action: #FAAF51;
+  --on-action: #010103;
+  --link: #7DB8F0;
+  --focus: #ED913D;
+  --fosforo: #ED913D;
+  --cabeza: #A36E40;
+  --llama-centro: #FAAF51;
+  --llama-medio: #ED913D;
+  --llama-borde: #0263A2;
+  --exito: #47A55E;
+  --grain: 0.25;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-10: 40px;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --llama: radial-gradient(75% 85% at 72% 18%, var(--llama-centro) 0%, var(--llama-medio) 22%, var(--llama-borde) 55%, var(--bg) 85%);
+}
+:root[data-theme="dia"] {
+  color-scheme: light;
+  --bg: #FDFDFD;
+  --panel: #EEF1F2;
+  --field: #FDFDFD;
+  --ink: #010103;
+  --ink-muted: #3E4A50;
+  --line: #5E6B71;
+  --action: #0263A2;
+  --on-action: #FDFDFD;
+  --link: #0263A2;
+  --focus: #B35A12;
+  --llama: radial-gradient(85% 95% at 75% 10%, var(--llama-centro) 0%, var(--llama-medio) 35%, var(--llama-borde) 95%);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { min-height: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--llama) fixed, var(--bg);
+  font: 400 17px/26px var(--font-sans);
+  display: flex;
+  flex-direction: column;
+}
+/* Grain: fixed, above the gradient, below the panels. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("/grano.svg");
+  opacity: var(--grain);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) max(var(--space-4), 5vw);
+}
+.top .logo { width: clamp(140px, 22vw, 200px); height: auto; color: var(--ink); display: block; }
+.top nav { display: flex; gap: var(--space-2); align-items: center; }
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-10);
+}
+.panel { background: var(--panel); padding: var(--space-6); }
+.panel + .panel { margin-top: var(--space-4); }
+
+h1, h2 { margin: 0 0 var(--space-4); line-height: 1.1; font-weight: 700; }
+h1 { font-size: clamp(32px, 6vw, 48px); }
+h2 { font-size: 22px; line-height: 28px; }
+p { margin: 0 0 var(--space-4); }
+.muted { color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+
+label { display: block; font-weight: 700; font-size: 15px; line-height: 20px; margin-bottom: var(--space-2); }
+textarea, select, input {
+  font: 400 16px/24px var(--font-sans);
+  color: var(--ink);
+  background: var(--field);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 8px 12px;
+  width: 100%;
+}
+textarea, .secret { font-family: var(--font-mono); font-size: 17px; line-height: 26px; }
+textarea { min-height: 160px; resize: vertical; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-4); margin: var(--space-4) 0; }
+
+button {
+  font: 700 16px/20px var(--font-sans);
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border-radius: 0;
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+button.primary { background: var(--action); border-color: var(--action); color: var(--on-action); width: 100%; }
+button:disabled { opacity: .6; cursor: progress; }
+.small-btn { min-height: 44px; padding: 0 var(--space-4); font-size: 15px; }
+
+.secret {
+  background: var(--field);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 var(--space-4);
+}
+.notice { background: var(--exito); color: #010103; font-weight: 700; padding: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; }
+
+/* Reveal: the match head. */
+.match { position: relative; display: grid; place-items: center; min-height: 280px; overflow: hidden; margin: 0 calc(-1 * var(--space-6)) var(--space-4); }
+.match::before {
+  content: "";
+  position: absolute;
+  left: -10%;
+  bottom: 12%;
+  width: 70%;
+  height: 20px;
+  background: var(--fosforo);
+  transform-origin: left center;
+  transform: rotate(-32deg);
+}
+.reveal-btn {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: radial-gradient(circle at 38% 32%, #E7A160, var(--cabeza) 55%, #6E4824);
+  color: #FDFDFD;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.foot { padding: var(--space-4) max(var(--space-4), 5vw); }
+.foot p { margin: 0; display: inline-block; background: var(--panel); padding: var(--space-2) var(--space-4); }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.small-btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); border: 2px solid var(--line); background: var(--panel); }
+
+/* --- Create: the form as part of the poster --- */
+.poster-title {
+  font-size: clamp(40px, 8vw, 64px);
+  line-height: .98;
+  letter-spacing: -.01em;
+  max-width: 11ch;
+  margin: var(--space-4) 0 var(--space-6);
+  color: var(--ink);
+}
+/* The card: flat, with an offset color block behind it (misregistered print) and the poster's orange rule on top. */
+.card {
+  position: relative;
+  border-top: 6px solid var(--fosforo);
+  box-shadow: 14px 14px 0 var(--llama-borde);
+  margin-right: 14px;
+  padding: var(--space-6) var(--space-6) var(--space-6);
+}
+.card .lead { margin-bottom: var(--space-6); }
+.step { border: 0; padding: 0; margin: 0 0 var(--space-6); min-width: 0; }
+.step-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  padding: 0;
+}
+/* Each numbered step gets a match head. */
+.n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #E7A160, var(--cabeza) 60%, #6E4824);
+  color: #FDFDFD;
+  font-size: 18px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip { position: relative; margin: 0; font-weight: 700; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 16px;
+}
+.chip input:checked + span { background: var(--fosforo); border-color: var(--fosforo); color: #010103; }
+.chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.error { background: var(--field); border-left: 0; padding: var(--space-2) 0; font-weight: 700; }
+/* Create link: a match head at the end of the button. */
+.strike { position: relative; min-height: 56px; font-size: 18px; overflow: hidden; }
+.strike::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #E7A160, var(--cabeza) 60%, #6E4824);
+}
+/* Phones: a smaller offset block so it does not eat the width. */
+@media (max-width: 480px) {
+  .card { box-shadow: 8px 8px 0 var(--llama-borde); margin-right: 8px; padding: var(--space-4); }
+  .poster-title { margin-top: var(--space-2); }
+}

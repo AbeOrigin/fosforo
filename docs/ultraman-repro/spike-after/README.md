@@ -1,104 +1,104 @@
-# Repro para Ultraman: un spike roto que sale en verde
+# Ultraman repro: a broken spike that exits green
 
-Caso real de Fósforo (bóveda de secretos de una sola lectura), reducido a un servidor Node sin
-dependencias. Probado con **Ultraman 1.12.0** el 19/12/2026.
+A real Fósforo case (single-read secret vault), reduced to a dependency-free Node server. Tested with
+**Ultraman 1.12.0** on 2026-12-19.
 
-## Qué hay que poder probar
+## What needs to be testable
 
-100 requests casi simultáneos intentan revelar el mismo secreto de **una sola lectura**. Lo correcto:
+100 nearly simultaneous requests try to reveal the same **single-read** secret. The correct outcome:
 
-- exactamente **un** `200` (el que lo ve),
-- el resto `410 Gone`,
-- **cero** `5xx`.
+- exactly **one** `200` (the one that sees it),
+- the rest `410 Gone`,
+- **zero** `5xx`.
 
-Si eso no se cumple, `ultraman run --load` tiene que salir con **exit 1** y el JUnit tiene que tener una falla.
-Hoy no hay forma de lograrlo.
+If that doesn't hold, `ultraman run --load` must exit with **exit 1** and the JUnit report must contain a failure.
+Today there is no way to achieve that.
 
-## Cómo correrlo
+## How to run it
 
 ```powershell
-node server.mjs            # en una terminal: servidor correcto
-node server.mjs --broken   # o este: entrega el secreto dos veces y devuelve un 500
+node server.mjs            # in one terminal: correct server
+node server.mjs --broken   # or this one: delivers the secret twice and returns a 500
 ```
 
 ```powershell
 ultraman run --load spike-pass --env local --junit junit.xml
 ```
 
-| Archivo | Qué hace |
+| File | What it does |
 |---|---|
-| `server.mjs` | `POST /secrets` crea un secreto y devuelve `{id}`. `POST /secrets/:id/reveal` devuelve 200 la primera vez y 410 las siguientes. `GET /audit/:id` devuelve `{reveals, row_exists}`: el servidor cuenta los reveals exitosos |
-| `blocks/seed.yaml` | `before`: crea el secreto y exporta `secret_id` |
-| `pipelines/reveal-once.yaml` | El escenario: un reveal, **sin assert de status** (ver bug 1) |
-| `blocks/verify.yaml` | `after`: pide `/audit/:id` y exige `reveals == expected` y `row_exists == false` |
-| `load-tests/spike-pass.yaml` | `after` con `expected: 1` |
-| `load-tests/spike-fails.yaml` | `after` con `expected: 2`, para forzar que el assert del `after` falle |
-| `load-tests/spike-template.yaml` | `after` con `secret_id: "{{secret_id}}"` explícito |
+| `server.mjs` | `POST /secrets` creates a secret and returns `{id}`. `POST /secrets/:id/reveal` returns 200 the first time and 410 afterwards. `GET /audit/:id` returns `{reveals, row_exists}`: the server counts successful reveals |
+| `blocks/seed.yaml` | `before`: creates the secret and exports `secret_id` |
+| `pipelines/reveal-once.yaml` | The scenario: one reveal, **with no status assert** (see bug 1) |
+| `blocks/verify.yaml` | `after`: requests `/audit/:id` and requires `reveals == expected` and `row_exists == false` |
+| `load-tests/spike-pass.yaml` | `after` with `expected: 1` |
+| `load-tests/spike-fails.yaml` | `after` with `expected: 2`, to force the `after` assert to fail |
+| `load-tests/spike-template.yaml` | `after` with an explicit `secret_id: "{{secret_id}}"` |
 
-## Resultados
+## Results
 
-| Servidor | Load test | Códigos del reveal | Assert del `after` | Exit | Veredicto | JUnit |
+| Server | Load test | Reveal codes | `after` assert | Exit | Verdict | JUnit |
 |---|---|---|---|---|---|---|
-| correcto | `spike-pass` | 2xx 1 · 4xx 96 · 5xx 0 | pasa | 0 | holds | 0 fallas ✅ |
-| correcto | `spike-fails` | 2xx 1 · 4xx 96 · 5xx 0 | **falla**: "expected 2, got 1" | **0** | holds | **0 fallas** ❌ |
-| correcto | `spike-template` | 2xx 1 · 4xx 96 · 5xx 0 | **falla**: "expected 200, got 400" (id vacío) | **0** | holds | **0 fallas** ❌ |
-| **`--broken`** | `spike-pass` | **2xx 2** · 4xx 95 · **5xx 1** | **falla**: "expected 1, got 2" | **0** | **holds**, "without errors" | **0 fallas** ❌ |
+| correct | `spike-pass` | 2xx 1 · 4xx 96 · 5xx 0 | passes | 0 | holds | 0 failures ✅ |
+| correct | `spike-fails` | 2xx 1 · 4xx 96 · 5xx 0 | **fails**: "expected 2, got 1" | **0** | holds | **0 failures** ❌ |
+| correct | `spike-template` | 2xx 1 · 4xx 96 · 5xx 0 | **fails**: "expected 200, got 400" (empty id) | **0** | holds | **0 failures** ❌ |
+| **`--broken`** | `spike-pass` | **2xx 2** · 4xx 95 · **5xx 1** | **fails**: "expected 1, got 2" | **0** | **holds**, "without errors" | **0 failures** ❌ |
 
-La última fila es el problema completo. El servidor entregó un secreto de una sola lectura **dos veces**
-y además tiró un 500. Ultraman lo midió y lo muestra en el reporte, pero la corrida sale en verde.
+The last row is the whole problem. The server handed out a single-read secret **twice** and also threw a 500.
+Ultraman measured it and shows it in the report, but the run exits green.
 
-## Los bugs, en orden de impacto
+## The bugs, in order of impact
 
-### 1. Un assert que falla en `after` (o en `before`) no hace fallar la corrida (U7)
+### 1. A failing assert in `after` (or `before`) does not fail the run (U7)
 
-- **Esperado:** `failed > 0` en un paso del `after` → exit 1, testcase con `<failure>` en el JUnit, y que el
-  veredicto lo mencione.
-- **Hoy:** el fallo aparece en `report.steps[]` del `--json` (`path[0] === -3`, `failed: 1`, con el mensaje),
-  y nada más.
-- **Por qué importa acá:** es la forma natural de verificar la invariante desde el servidor (un conteo en
-  una tabla de auditoría). Sin esto, el control existe pero no puede fallar.
+- **Expected:** `failed > 0` in an `after` step → exit 1, a testcase with `<failure>` in the JUnit report, and the
+  verdict mentioning it.
+- **Today:** the failure shows up in `report.steps[]` of the `--json` output (`path[0] === -3`, `failed: 1`, with the message),
+  and nowhere else.
+- **Why it matters here:** it is the natural way to verify the invariant from the server (a count in an audit
+  table). Without this, the check exists but cannot fail.
 
-### 2. No hay thresholds por código de status (U2)
+### 2. No thresholds on status codes (U2)
 
-- **Esperado:** poder escribir algo así:
+- **Expected:** being able to write something like:
   ```yaml
   thresholds:
     steps:
       reveal:
         codes: { 2xx: { equals: 1 }, 5xx: 0 }
   ```
-- **Hoy:** los datos ya están en el reporte (`steps[].codes`), pero los thresholds solo aceptan
-  `p50/p95/p99/max`, `errors`, `failedIterations`, `minRps`, `apdex`, `maxWait`, `streamErrors` y `steps`
-  (con latencias y `errors`).
+- **Today:** the data is already in the report (`steps[].codes`), but thresholds only accept
+  `p50/p95/p99/max`, `errors`, `failedIterations`, `minRps`, `apdex`, `maxWait`, `streamErrors` and `steps`
+  (with latencies and `errors`).
 
-### 3. No hay assert de status contra un conjunto (U1)
+### 3. No status assert against a set (U1)
 
-- **Esperado:** `assert: status` con `in: [200, 410]`. Así un 500 falla la iteración, y `failedIterations: 0`
-  lo atrapa sin necesidad del punto 2.
-- **Hoy:** solo `equals:` con un valor. Si pongo `equals: 200`, los 410 correctos fallan. Si no pongo nada,
-  pasa el 500 (fila `--broken`).
+- **Expected:** `assert: status` with `in: [200, 410]`. That way a 500 fails the iteration, and `failedIterations: 0`
+  catches it without needing point 2.
+- **Today:** only `equals:` with a single value. With `equals: 200`, the correct 410s fail. With nothing,
+  the 500 passes (the `--broken` row).
 
-### 4. `{{secret_id}}` en `after.with` llega vacío (U8)
+### 4. `{{secret_id}}` in `after.with` arrives empty (U8)
 
-- **Esperado:** `with: { secret_id: "{{secret_id}}" }` resuelve al valor que exportó el `before`, o da un
-  error claro si no hay valor.
-- **Hoy:** se resuelve a `""` sin avisar. El `after` pide `/audit/` y el servidor contesta 400 (fila
-  `spike-template`). Si no se pasa nada en `with`, el export del `before` llega solo y anda.
-- Sumado al bug 1, la verificación queda rota y además en verde.
+- **Expected:** `with: { secret_id: "{{secret_id}}" }` resolves to the value exported by `before`, or gives a
+  clear error if there is no value.
+- **Today:** it resolves to `""` without warning. The `after` requests `/audit/` and the server answers 400 (the
+  `spike-template` row). If nothing is passed in `with`, the `before` export arrives on its own and works.
+- Combined with bug 1, the verification ends up broken and green.
 
-## Menores (mismo caso)
+## Minor (same case)
 
-- **El veredicto dice "without errors"** con 95 respuestas 4xx y un 5xx (U5). Las respuestas que no hacen
-  fallar la iteración no aparecen en el texto.
-- **Los códigos se agrupan por clase** (U3): un `429` (rate limit) se cuenta igual que un `410`. En este caso
-  significan cosas opuestas.
-- **`rate: 100, for: 1s` manda unas 53 iteraciones**, porque sube desde 0, y la referencia no lo dice (U4). Con
-  una etapa previa `{ rate: 100, for: 0s }` salen 96 a 98.
-- **El `ultraman` del PATH es un CLI viejo** (`%LOCALAPPDATA%\ultraman-cli`, 1.1.1). No se actualiza con la app
-  (1.12.0), y "Agregar o quitar programas" dice 1.6.0 (U6). Estos resultados salen de
+- **The verdict says "without errors"** with 95 4xx responses and one 5xx (U5). Responses that don't fail
+  the iteration don't appear in the text.
+- **Codes are grouped by class** (U3): a `429` (rate limit) counts the same as a `410`. In this case they
+  mean opposite things.
+- **`rate: 100, for: 1s` sends about 53 iterations**, because it ramps up from 0, and the reference doesn't say so (U4). With
+  a previous `{ rate: 100, for: 0s }` stage you get 96 to 98.
+- **The `ultraman` on the PATH is an old CLI** (`%LOCALAPPDATA%\ultraman-cli`, 1.1.1). It doesn't update with the app
+  (1.12.0), and "Add or remove programs" says 1.6.0 (U6). These results come from
   `node %LOCALAPPDATA%\Ultraman\bin\ultraman.js`.
 
-## Con cualquiera de estos arreglos alcanza
+## Fixing any one of these is enough
 
-Cualquiera de los bugs **1**, **2** o **3** arreglado ya hace que la fila `--broken` salga con exit 1.
-El 1 es el más general: sirve para cualquier invariante que solo el servidor puede contar.
+Fixing any of bugs **1**, **2** or **3** already makes the `--broken` row exit 1.
+Bug 1 is the most general: it works for any invariant that only the server can count.

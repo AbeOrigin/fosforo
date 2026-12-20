@@ -1,5 +1,5 @@
 name: smoke
-description: el esqueleto camina; el endpoint de estado responde 410 en formato de error JSON para un ID que no existe
+description: the walking skeleton works; the status endpoint returns 410 as a JSON error for an ID that does not exist
 host: "{{env.app}}"
 steps:
   - request: status

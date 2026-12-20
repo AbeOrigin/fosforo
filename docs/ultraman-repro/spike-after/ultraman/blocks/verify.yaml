@@ -1,5 +1,5 @@
 name: verify
-description: le pregunta al servidor cuántos reveals salieron bien; tiene que ser `expected` y la fila no existir
+description: asks the server how many reveals succeeded; it must equal `expected` and the row must not exist
 inputs: [secret_id, expected]
 host: "{{env.api}}"
 steps:

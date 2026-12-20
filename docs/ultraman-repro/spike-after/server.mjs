@@ -1,13 +1,13 @@
-// Servidor mínimo que imita el reveal de un secreto de una sola lectura. Sin dependencias.
-// node server.mjs           → http://localhost:4555, se comporta bien
-// node server.mjs --broken  → entrega el secreto dos veces y devuelve un 500 (lo que el test tiene que atrapar)
+// Minimal server that mimics revealing a single-read secret. No dependencies.
+// node server.mjs           → http://localhost:4555, behaves correctly
+// node server.mjs --broken  → delivers the secret twice and returns a 500 (what the test must catch)
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
 
-const secrets = new Map() // id → lecturas restantes
-const audit = new Map()   // id → reveals exitosos (lo cuenta el servidor)
+const secrets = new Map() // id → remaining reads
+const audit = new Map()   // id → successful reveals (counted by the server)
 const broken = process.argv.includes('--broken')
-const calls = new Map()   // id → reveals intentados (solo para --broken)
+const calls = new Map()   // id → attempted reveals (--broken only)
 
 const send = (res, status, body) => {
   res.writeHead(status, { 'content-type': 'application/json' })
@@ -25,17 +25,17 @@ createServer((req, res) => {
     if (broken) {
       const n = (calls.get(m[1]) || 0) + 1
       calls.set(m[1], n)
-      if (n === 2) { audit.set(m[1], (audit.get(m[1]) || 0) + 1); return send(res, 200, { ciphertext: 'opaco' }) } // segunda entrega: bug
+      if (n === 2) { audit.set(m[1], (audit.get(m[1]) || 0) + 1); return send(res, 200, { ciphertext: 'opaque' }) } // second delivery: bug
       if (n === 3) return send(res, 500, { error: 'boom' })
     }
     const left = secrets.get(m[1])
     if (!left) return send(res, 410, { error: 'gone' })
-    secrets.delete(m[1]) // una sola lectura
+    secrets.delete(m[1]) // single read
     audit.set(m[1], (audit.get(m[1]) || 0) + 1)
-    return send(res, 200, { ciphertext: 'opaco' })
+    return send(res, 200, { ciphertext: 'opaque' })
   }
   if (req.method === 'GET' && req.url.startsWith('/audit/')) {
-    if (!m) return send(res, 400, { error: 'secret_id vacío', url: req.url })
+    if (!m) return send(res, 400, { error: 'empty secret_id', url: req.url })
     return send(res, 200, { reveals: audit.get(m[1]) || 0, row_exists: secrets.has(m[1]) })
   }
   send(res, 404, { error: 'not found' })

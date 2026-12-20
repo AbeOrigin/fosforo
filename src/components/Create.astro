@@ -1,0 +1,116 @@
+---
+import Layout from "./Layout.astro";
+import { t, type Lang } from "../i18n";
+const { lang } = Astro.props as { lang: Lang };
+const m = t[lang];
+const base = lang === "es" ? "/" : "/en/";
+---
+<Layout lang={lang} otherHref={m.otherHref}>
+  <h1 class="poster-title">{m.createTitle}</h1>
+  <form id="crear" class="panel card" novalidate
+    data-base={base} data-creating={m.creating} data-create={m.create}
+    data-err-empty={m.errEmpty} data-err-big={m.errTooBig} data-err-server={m.errServer}>
+    <p class="muted lead">{m.createLead}</p>
+
+    <div class="step">
+      <label for="secret" class="step-title"><span class="n" aria-hidden="true">1</span>{m.step1}</label>
+      <textarea id="secret" name="secret" spellcheck="false" autocomplete="off" required></textarea>
+    </div>
+
+    <fieldset class="step">
+      <legend class="step-title"><span class="n" aria-hidden="true">2</span>{m.step2}</legend>
+      <div class="chips">
+        {[1, 2, 3, 5].map((n) => (
+          <label class="chip"><input type="radio" name="reads" value={n} checked={n === 1} /><span>{m.reads(n)}</span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="step">
+      <legend class="step-title"><span class="n" aria-hidden="true">3</span>{m.step3}</legend>
+      <div class="chips">
+        {[600, 3600, 86400].map((t) => (
+          <label class="chip"><input type="radio" name="ttl" value={t} checked={t === 86400} /><span>{m.ttlShort[t]}</span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <p id="err" class="error" role="alert" hidden></p>
+    <button id="go" class="primary strike" type="submit">{m.create}</button>
+  </form>
+
+  <section id="result" class="panel card" hidden data-copied={m.copied}>
+    <h2>{m.linkTitle}</h2>
+    <p>{m.linkLead}</p>
+    <label for="link" class="sr">{m.linkTitle}</label>
+    <input id="link" readonly />
+    <div class="row">
+      <button id="copy" class="primary" type="button">{m.copy}</button>
+      <button id="again" type="button">{m.another}</button>
+    </div>
+    <p id="copied" class="notice" role="status" hidden>{m.copied}</p>
+  </section>
+</Layout>
+
+<script>
+  import { encrypt } from "../lib/crypto";
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>("crear");
+  const d = form.dataset;
+  const ta = $<HTMLTextAreaElement>("secret");
+  const go = $<HTMLButtonElement>("go");
+  const err = $("err");
+  const result = $("result");
+  const link = $<HTMLInputElement>("link");
+
+  const fail = (msg: string) => { err.textContent = msg; err.hidden = false; };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const text = ta.value;
+    if (!text.trim()) return fail(d.errEmpty!);
+    if (new TextEncoder().encode(text).length > 16384) return fail(d.errBig!);
+    go.disabled = true;
+    go.textContent = d.creating!;
+    try {
+      const s = await encrypt(text);
+      const res = await fetch("/api/secrets", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ciphertext: s.ciphertext, iv: s.iv, reads: +(form.elements.namedItem("reads") as RadioNodeList).value, ttl: +(form.elements.namedItem("ttl") as RadioNodeList).value }),
+      });
+      if (res.status !== 201) throw new Error(String(res.status));
+      const { id } = await res.json();
+      link.value = `${location.origin}${d.base}s#${id}.${s.key}`;
+      ta.value = "";
+      form.hidden = true;
+      result.hidden = false;
+      link.focus();
+      link.select();
+    } catch {
+      fail(d.errServer!);
+    } finally {
+      go.disabled = false;
+      go.textContent = d.create!;
+    }
+  });
+
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(link.value);
+      $("copied").hidden = false;
+    } catch {
+      link.select();
+    }
+  });
+
+  $("again").addEventListener("click", () => {
+    link.value = "";
+    $("copied").hidden = true;
+    result.hidden = true;
+    form.hidden = false;
+    ta.focus();
+  });
+</script>

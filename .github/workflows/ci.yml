@@ -1,5 +1,5 @@
-# CI de cada PR: backend local en Docker + Astro, y los pipelines de Ultraman contra eso.
-# Nunca deploya a la nube. El repo es público: los minutos no consumen cuota, y no se usan artifacts.
+# CI for every PR: local backend in Docker + Astro, and the Ultraman pipelines against it.
+# Never deploys to the cloud. The repo is public: minutes are free, and no artifacts are used.
 name: ci
 
 on:
@@ -13,7 +13,7 @@ env:
   AWS_AMPLIFY_TELEMETRY: "0"
 
 jobs:
-  # Que el bundle de deploy (.amplify/) se genera, sin deployarlo.
+  # Checks that the deploy bundle (.amplify/) builds, without deploying it.
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -26,6 +26,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - run: ls -R .amplify | head -40
 
@@ -35,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false # run-action se niega a correr junto al token del job
+          persist-credentials: false # run-action refuses to run alongside the job token
 
       - uses: actions/setup-node@v4
         with:
@@ -44,8 +45,8 @@ jobs:
 
       - run: npm ci
 
-      # El runner trae AWS CLI v2, pero puede ser anterior a amplifygen3 (re:Invent, 30/11/2026).
-      - name: AWS CLI con amplifygen3
+      # The runner ships AWS CLI v2, but it may predate amplifygen3 (re:Invent, 2026-11-30).
+      - name: AWS CLI with amplifygen3
         run: |
           if ! aws amplifygen3 help > /dev/null 2>&1; then
             curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscli.zip
@@ -54,11 +55,11 @@ jobs:
           fi
           aws --version
 
-      - name: Backend local y Astro
+      - name: Local backend and Astro
         run: |
           aws amplifygen3 local run > run.log 2>&1 &
           for i in $(seq 1 180); do
-            if curl -fs -o /dev/null http://localhost:4321/; then echo "listo en ${i}s"; exit 0; fi
+            if curl -fs -o /dev/null http://localhost:4321/; then echo "ready in ${i}s"; exit 0; fi
             if grep -q '"ok": false' run.log; then break; fi
             sleep 1
           done
@@ -68,16 +69,17 @@ jobs:
       - uses: ultraman-app/run-action@v1
         id: ultraman
         with:
-          pipelines: smoke
+          # ponytail: --all instead of a pipeline list; run-action passes several names to one `ultraman run` (see docs/ultraman-findings.md U9)
+          args: --all
           env: local
           version: 1.12.0
 
-      - name: Reporte JUnit en el resumen
+      - name: JUnit report in the summary
         if: always()
         run: |
           f="${{ steps.ultraman.outputs.junit }}"
           [ -f "$f" ] || f=ultraman-junit.xml
-          [ -f "$f" ] || { echo "Sin reporte JUnit." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          [ -f "$f" ] || { echo "No JUnit report." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
           {
             echo "## Ultraman"
             grep -o '<testsuites[^>]*>' "$f" | sed -E 's/.*tests="([0-9]+)" failures="([0-9]+)".*/\1 pasos, \2 fallas/'
@@ -87,6 +89,6 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Log del backend si algo falló
+      - name: Backend log on failure
         if: failure()
         run: cat run.log || true
