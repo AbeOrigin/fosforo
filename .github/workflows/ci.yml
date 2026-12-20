@@ -69,7 +69,9 @@ jobs:
       - uses: ultraman-app/run-action@v1
         id: ultraman
         with:
-          pipelines: smoke,secret-flow
+          pipelines: |
+            smoke
+            secret-flow
           env: local
           version: 1.12.0
 
