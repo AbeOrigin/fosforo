@@ -69,9 +69,8 @@ jobs:
       - uses: ultraman-app/run-action@v1
         id: ultraman
         with:
-          pipelines: |
-            smoke
-            secret-flow
+          # ponytail: --all instead of a pipeline list; run-action passes several names to one `ultraman run` (see docs/ultraman-findings.md U9)
+          args: --all
           env: local
           version: 1.12.0
 

@@ -14,6 +14,7 @@ with **1.12.0** on 2026-12-19 with the same result (desktop app CLI).
 | U6 | Installation | The CLI left on the PATH is not updated with the app | open |
 | U7 | Load | A failing assert in the `after` block does not fail the run | open |
 | U8 | Load | In `after.with`, `{{secret_id}}` (an export of `before`) arrives empty | open |
+| U9 | GitHub Action | `run-action` documents "one pipeline per line" but passes them all to one `ultraman run`, which accepts only one | open |
 
 Standalone repro of U1, U2, U5, U7 and U8 (dependency-free Node server, no Amplify):
 [`ultraman-repro/spike-after/`](ultraman-repro/spike-after/README.md).
@@ -109,6 +110,15 @@ Standalone repro of U1, U2, U5, U7 and U8 (dependency-free Node server, no Ampli
 - **Workaround:** don't pass `before` exports in `with`, since they arrive on their own.
 - **Proposal:** resolve `{{…}}` in `after.with` with the `before` exports, or raise an error when a
   `with` template has no value.
+
+### U9 — `run-action` with more than one pipeline fails
+
+- **What happened (2026-12-20, Fósforo PR 2):**
+  - With `pipelines: smoke,secret-flow`, the run said the pipeline `smoke,secret-flow` does not exist (exit 2).
+  - With one per line, as the input's description says, `ultraman run` failed with "give exactly one of: a pipeline, --all, --tag X or --collection ID" (exit 2).
+- **Why it matters:** the documented way to run several pipelines in CI does not work, and the only signal is exit 2 in the action log.
+- **Workaround:** `args: --all` with no `pipelines` input (or `--tag`).
+- **Proposal:** have the action run one `ultraman run` per line and merge the JUnit, or let `ultraman run` take several pipeline names; accept commas as well.
 
 ---
 
