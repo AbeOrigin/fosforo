@@ -1,6 +1,6 @@
-// Cifrado del lado del cliente: AES-256-GCM con Web Crypto (§2 del spec).
-// Clave e IV nuevos por secreto. La clave viaja solo en el fragmento de la URL (base64url);
-// al servidor van ciphertext e IV en base64.
+// Client-side encryption: AES-256-GCM with Web Crypto (spec §2).
+// Fresh key and IV per secret. The key travels only in the URL fragment (base64url);
+// the server receives ciphertext and IV in base64.
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -29,14 +29,14 @@ export async function encrypt(text: string): Promise<Sealed & { key: string }> {
   return { ciphertext: toB64(ct), iv: toB64(iv), key: toB64u(raw) };
 }
 
-// Falla (lanza) si la clave no corresponde o el ciphertext fue alterado: GCM autentica.
+// Throws if the key does not match or the ciphertext was tampered with: GCM authenticates.
 export async function decrypt({ ciphertext, iv }: Sealed, key: string): Promise<string> {
   const k = await crypto.subtle.importKey("raw", fromB64u(key), { name: "AES-GCM" }, false, ["decrypt"]);
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(iv) }, k, fromB64(ciphertext));
   return dec.decode(pt);
 }
 
-// Link: /s#<id>.<clave>. Devuelve null si el fragmento no tiene las dos partes.
+// Link: /s#<id>.<key>. Returns null if the fragment does not have both parts.
 export function parseFragment(hash: string): { id: string; key: string } | null {
   const m = /^#?([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/.exec(hash);
   return m ? { id: m[1], key: m[2] } : null;

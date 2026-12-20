@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ideas de estilo Fósforo</title>
-<meta name="claude:search" content="Segunda ronda de ideas de estilo para Fósforo, una app de secretos de un solo uso. Combina papel blanco, una versión de noche, un logotipo geométrico donde la Ó es la cabeza de un fósforo, degradés con grano y la letra Atkinson Hyperlegible. Se elige una opción por pregunta y se copia el resumen.">
+<title>Fósforo style ideas</title>
+<meta name="claude:search" content="Second round of style ideas for Fósforo, a one-time secrets app. It combines white paper, a night version, a geometric logotype where the Ó is the head of a match, grainy gradients and the Atkinson Hyperlegible typeface. Pick one option per question and copy the summary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
@@ -48,14 +48,14 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px sol
 .done{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:0;list-style:none}
 .done li{background:var(--panel);padding:6px 12px;font-size:15px}
 
-/* Hero: el fósforo encendido en la noche */
+/* Hero: a lit match in the night */
 .hero{background:var(--glow-n);color:var(--nieve);min-height:min(78vh,620px);display:flex;align-items:flex-end}
 .hero .wrap{width:100%;display:grid;gap:24px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}
 .hero p{color:#D5DDE2}
 .hero h1{color:var(--nieve)}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
 
-/* Pantallas */
+/* Screens */
 .duo{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:20px}
 .scr{padding:10px;background:var(--cancha)}
 .scr .in{border:3px solid var(--fosforo);padding:18px;min-height:400px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
@@ -84,14 +84,14 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px sol
 .scr.glow-reveal .reveal::before{content:"";position:absolute;inset:-30%;background:radial-gradient(closest-side,rgba(250,175,81,.95),rgba(237,145,61,.6) 40%,rgba(2,99,162,.25) 70%,transparent)}
 .scr .meta{position:relative;z-index:1;font-size:15px;margin:0}
 
-/* Contraste */
+/* Contrast */
 table{border-collapse:collapse;width:100%;margin-top:18px;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 .chip{display:inline-block;padding:4px 10px;font-weight:700}
 .ok{color:light-dark(#1F6B33,#9BD3A6);font-weight:700}.no{color:light-dark(#9B2F12,#FFB59A);font-weight:700}
 .scroll{overflow-x:auto}
 
-/* Resumen */
+/* Summary */
 .sum{background:var(--noche);color:var(--nieve)}
 .sum pre{white-space:pre-wrap;font:16px/1.5 "Atkinson Hyperlegible Mono",monospace;background:#06111C;padding:14px;margin:14px 0}
 .sum textarea{width:100%;min-height:90px;font:16px/1.5 "Atkinson Hyperlegible Next",sans-serif;padding:10px;border:2px solid var(--nieve);background:#06111C;color:var(--nieve)}
@@ -106,76 +106,76 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
   <div class="wrap">
     <div id="heroMark"></div>
     <div>
-      <h1>Un fósforo encendido en la noche</h1>
-      <p>Eso sale de juntar tus elecciones: la noche como fondo, el degradé con grano como la luz de la llama, la Ó como cabeza del fósforo. De día, el mismo sistema sobre papel blanco.</p>
+      <h1>A lit match in the night</h1>
+      <p>This comes from putting your choices together: night as the background, the grainy gradient as the light of the flame, the Ó as the match head. By day, the same system on white paper.</p>
     </div>
   </div>
 </header>
 
 <section class="band">
   <div class="wrap">
-    <h2>Lo que elegiste en la primera ronda</h2>
+    <h2>What you chose in the first round</h2>
     <ul class="done">
-      <li>Papel blanco #FDFDFD</li><li>Logotipo C · Fósforo encendido</li><li>Degradé con grano</li><li>Atkinson Hyperlegible</li><li>Versión de noche</li>
+      <li>White paper #FDFDFD</li><li>Logotype C · Lit match</li><li>Grainy gradient</li><li>Atkinson Hyperlegible</li><li>Night version</li>
     </ul>
     <div class="duo">
-      <div><div class="scr night glow-reveal" data-view="reveal"></div><p class="small">Noche: revelar</p></div>
-      <div><div class="scr day glow-reveal" data-view="reveal"></div><p class="small">Día: revelar</p></div>
-      <div><div class="scr night glow-head" data-view="create"></div><p class="small">Noche: crear</p></div>
-      <div><div class="scr day glow-head" data-view="create"></div><p class="small">Día: crear</p></div>
+      <div><div class="scr night glow-reveal" data-view="reveal"></div><p class="small">Night: reveal</p></div>
+      <div><div class="scr day glow-reveal" data-view="reveal"></div><p class="small">Day: reveal</p></div>
+      <div><div class="scr night glow-head" data-view="create"></div><p class="small">Night: create</p></div>
+      <div><div class="scr day glow-head" data-view="create"></div><p class="small">Day: create</p></div>
     </div>
-    <p class="small">Los secretos de los bocetos son de ejemplo.</p>
+    <p class="small">The secrets in the sketches are samples.</p>
   </div>
 </section>
 
 <section class="band" style="background:var(--panel)">
   <div class="wrap">
-    <h2>¿Cuál es el tema principal?</h2>
-    <p class="lead">Elegiste la versión de noche y también papel blanco. Falta decidir cuál manda.</p>
+    <h2>Which is the main theme?</h2>
+    <p class="lead">You chose the night version and also white paper. Still to decide: which one leads.</p>
     <div class="grid" data-q="tema">
-      <div class="opt" data-v="Sigue al sistema: día y noche"><div class="art" style="background:linear-gradient(90deg,var(--blanco) 50%,var(--noche) 50%)"></div><div class="row"><h3>Sigue al sistema</h3><button>Elegir</button></div><p class="small">Cada persona ve el tema de su teléfono o compu. Hay que cuidar los dos por igual.</p></div>
-      <div class="opt" data-v="Noche siempre"><div class="art" style="background:var(--noche)"></div><div class="row"><h3>Noche siempre</h3><button>Elegir</button></div><p class="small">Un solo tema, más identidad y la mitad de trabajo. El blanco queda para los campos de texto.</p></div>
-      <div class="opt" data-v="Noche por defecto, día a elección"><div class="art" style="background:linear-gradient(90deg,var(--noche) 75%,var(--blanco) 75%)"></div><div class="row"><h3>Noche por defecto</h3><button>Elegir</button></div><p class="small">Arranca de noche y un botón pasa a día. Suma un poco de JS y una cookie.</p></div>
+      <div class="opt" data-v="Follows the system: day and night"><div class="art" style="background:linear-gradient(90deg,var(--blanco) 50%,var(--noche) 50%)"></div><div class="row"><h3>Follows the system</h3><button>Choose</button></div><p class="small">Each person sees the theme of their phone or computer. Both have to be looked after equally.</p></div>
+      <div class="opt" data-v="Always night"><div class="art" style="background:var(--noche)"></div><div class="row"><h3>Always night</h3><button>Choose</button></div><p class="small">A single theme, more identity and half the work. White is kept for the text fields.</p></div>
+      <div class="opt" data-v="Night by default, day by choice"><div class="art" style="background:linear-gradient(90deg,var(--noche) 75%,var(--blanco) 75%)"></div><div class="row"><h3>Night by default</h3><button>Choose</button></div><p class="small">Starts in night and a button switches to day. Adds a bit of JS and a cookie.</p></div>
     </div>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap">
-    <h2>¿Dónde va el degradé?</h2>
-    <p class="lead">El degradé es la luz de la llama. Si está en todos lados deja de decir algo.</p>
+    <h2>Where does the gradient go?</h2>
+    <p class="lead">The gradient is the light of the flame. If it is everywhere, it stops saying anything.</p>
     <div class="grid" data-q="degrade">
-      <div class="opt" data-v="Degradé solo al revelar"><div class="scr night glow-reveal" data-view="reveal"></div><div class="row"><h3>Solo al revelar</h3><button>Elegir</button></div><p class="small">El fósforo se enciende cuando se abre el secreto. El resto de la app queda sobria.</p></div>
-      <div class="opt" data-v="Degradé en la barra del logo"><div class="scr night glow-head" data-view="create"></div><div class="row"><h3>En la barra del logo</h3><button>Elegir</button></div><p class="small">Siempre visible arriba, como marca. Fácil de repetir en todas las pantallas.</p></div>
-      <div class="opt" data-v="Degradé en todo el fondo"><div class="scr night glow-page" data-view="create"></div><div class="row"><h3>Todo el fondo</h3><button>Elegir</button></div><p class="small">Lo más parecido a Dribbble. Hay que poner los campos sobre paneles para que se lean.</p></div>
+      <div class="opt" data-v="Gradient only on reveal"><div class="scr night glow-reveal" data-view="reveal"></div><div class="row"><h3>Only on reveal</h3><button>Choose</button></div><p class="small">The match lights when the secret is opened. The rest of the app stays sober.</p></div>
+      <div class="opt" data-v="Gradient in the logo bar"><div class="scr night glow-head" data-view="create"></div><div class="row"><h3>In the logo bar</h3><button>Choose</button></div><p class="small">Always visible at the top, as a brand mark. Easy to repeat on every screen.</p></div>
+      <div class="opt" data-v="Gradient on the whole background"><div class="scr night glow-page" data-view="create"></div><div class="row"><h3>Whole background</h3><button>Choose</button></div><p class="small">Closest to Dribbble. Fields have to go on panels so they stay readable.</p></div>
     </div>
   </div>
 </section>
 
 <section class="band" style="background:var(--panel)">
   <div class="wrap">
-    <h2>Ajuste del logotipo C</h2>
-    <p class="lead">La misma idea, tres terminaciones. Se muestran de noche y de día.</p>
+    <h2>Logotype C adjustment</h2>
+    <p class="lead">The same idea, three finishes. Shown at night and by day.</p>
     <div class="grid" data-q="logo" id="logos"></div>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap">
-    <h2>Contraste de los dos temas</h2>
-    <p class="lead">Calculado con la fórmula de WCAG. Mínimo 4,5 para texto chico y 3 para texto grande o bordes.</p>
-    <div class="scroll"><table id="contrast"><thead><tr><th>Muestra</th><th>Tema</th><th>Contraste</th><th>Uso</th></tr></thead><tbody></tbody></table></div>
-    <p class="small">De noche, el cobalto del afiche no se lee sobre el fondo: los links pasan a cielo (#7DB8F0) y el botón principal a ámbar con tinta.</p>
+    <h2>Contrast of the two themes</h2>
+    <p class="lead">Calculated with the WCAG formula. Minimum 4.5 for small text and 3 for large text or borders.</p>
+    <div class="scroll"><table id="contrast"><thead><tr><th>Sample</th><th>Theme</th><th>Contrast</th><th>Use</th></tr></thead><tbody></tbody></table></div>
+    <p class="small">At night, the poster cobalt is not readable on the background: links switch to sky (#7DB8F0) and the primary button to amber with ink.</p>
   </div>
 </section>
 
 <section class="band sum">
   <div class="wrap">
-    <h2>Tu elección</h2>
-    <pre id="out">Todavía no elegiste nada.</pre>
-    <label for="notes">Comentarios</label>
-    <textarea id="notes" placeholder="Qué cambiarías, qué mezclarías…"></textarea>
-    <div class="row" style="margin-top:12px;justify-content:flex-start"><button class="copy" id="copy">Copiar resumen</button><span id="copied" class="small" style="color:var(--nieve)" aria-live="polite"></span></div>
+    <h2>Your choice</h2>
+    <pre id="out">You have not chosen anything yet.</pre>
+    <label for="notes">Comments</label>
+    <textarea id="notes" placeholder="What would you change, what would you mix…"></textarea>
+    <div class="row" style="margin-top:12px;justify-content:flex-start"><button class="copy" id="copy">Copy summary</button><span id="copied" class="small" style="color:var(--nieve)" aria-live="polite"></span></div>
   </div>
 </section>
 
@@ -183,7 +183,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 {
 const C={blanco:'#FDFDFD',tinta:'#010103',noche:'#0B1A28',noche2:'#13283B',nieve:'#E6EAEC',cobalto:'#0263A2',cielo:'#7DB8F0',ambar:'#FAAF51',fosforo:'#ED913D',cobre:'#A36E40',cancha:'#47A55E'};
 
-/* Logotipo: letras geométricas en SVG. head: flat|glow, stick: corto|largo */
+/* Logotype: geometric letters in SVG. head: flat|glow, stick: corto|largo (short|long) */
 const W={F:60,O:90,S:70,R:70},SEQ=['F','O','S','F','O','R','O'],GAP=14;
 let uid=0;
 function wordmark(o={}){
@@ -211,41 +211,41 @@ function wordmark(o={}){
   <g mask="url(#${id}m)"><g fill="none" stroke="${ink}" stroke-width="18">${s}</g>${fills}</g><g fill="none">${extra}</g></svg>`;
 }
 const LOGOS=[
-  {v:'C1 · Como estaba',head:'flat',stick:'corto',d:'Pelota de cobre plana y palo corto. Lo más fiel al afiche.'},
-  {v:'C2 · Cabeza encendida',head:'glow',stick:'corto',d:'La pelota toma el degradé del fuego. Une el logo con la textura elegida.'},
-  {v:'C3 · Palo largo',head:'glow',stick:'largo',d:'El palo cruza por encima de las letras como la barra diagonal del afiche.'}
+  {v:'C1 · As it was',head:'flat',stick:'corto',d:'Flat copper ball and short stick. Closest to the poster.'},
+  {v:'C2 · Lit head',head:'glow',stick:'corto',d:'The ball takes the fire gradient. Ties the logo to the chosen texture.'},
+  {v:'C3 · Long stick',head:'glow',stick:'largo',d:'The stick crosses over the letters like the diagonal bar of the poster.'}
 ];
-document.getElementById('logos').innerHTML=LOGOS.map(l=>`<div class="opt" data-v="Logotipo ${l.v}"><div class="art g" style="--gr:.2;background:${C.noche}">${wordmark({head:l.head,stick:l.stick,ink:C.nieve})}</div><div class="art" style="background:${C.blanco}">${wordmark({head:l.head,stick:l.stick})}</div><div class="row"><h3>${l.v}</h3><button>Elegir</button></div><p class="small">${l.d}</p></div>`).join('');
+document.getElementById('logos').innerHTML=LOGOS.map(l=>`<div class="opt" data-v="Logotype ${l.v}"><div class="art g" style="--gr:.2;background:${C.noche}">${wordmark({head:l.head,stick:l.stick,ink:C.nieve})}</div><div class="art" style="background:${C.blanco}">${wordmark({head:l.head,stick:l.stick})}</div><div class="row"><h3>${l.v}</h3><button>Choose</button></div><p class="small">${l.d}</p></div>`).join('');
 document.getElementById('heroMark').innerHTML=wordmark({head:'glow',ink:C.nieve,max:640});
 
-/* Pantallas de ejemplo */
+/* Sample screens */
 const VIEWS={
-  create:n=>`<label for="s${n}">Tu secreto</label><textarea id="s${n}" spellcheck="false">DB_PASSWORD=Ol0-l1Ix#29</textarea><div class="ctrls"><select id="s${n}r" aria-label="Lecturas"><option>1 lectura</option><option>3 lecturas</option></select><select id="s${n}e" aria-label="Vence"><option>Vence en 24 h</option><option>Vence en 1 h</option></select></div><button class="go">Crear link</button><p class="note">Se cifra en tu navegador. Nadie más ve el texto.</p>`,
-  reveal:()=>`<div class="reveal"><div class="stick"></div><button class="ball">Revelar</button></div><p class="meta">Se puede leer 1 vez. Vence en 23 h.</p>`
+  create:n=>`<label for="s${n}">Your secret</label><textarea id="s${n}" spellcheck="false">DB_PASSWORD=Ol0-l1Ix#29</textarea><div class="ctrls"><select id="s${n}r" aria-label="Reads"><option>1 read</option><option>3 reads</option></select><select id="s${n}e" aria-label="Expires"><option>Expires in 24 h</option><option>Expires in 1 h</option></select></div><button class="go">Create link</button><p class="note">It is encrypted in your browser. No one else sees the text.</p>`,
+  reveal:()=>`<div class="reveal"><div class="stick"></div><button class="ball">Reveal</button></div><p class="meta">Can be read 1 time. Expires in 23 h.</p>`
 };
 document.querySelectorAll('.scr').forEach((e,n)=>{
   const night=e.classList.contains('night');
   e.innerHTML=`<div class="in g" style="--gr:.22"><div class="bar"><span>${wordmark({head:'glow',ink:night?C.nieve:C.tinta,max:130})}</span><span class="langs">es · en</span></div>${VIEWS[e.dataset.view](n)}</div>`;
 });
 
-/* Contraste */
+/* Contrast */
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const PAIRS=[
-  ['Texto','tinta','blanco','Día','Texto general'],['Link','cobalto','blanco','Día','Links'],['Crear link','blanco','cobalto','Día','Botón principal'],['Revelar','blanco','cobre','Día y noche','Botón revelar (texto grande)'],['Aviso','tinta','ambar','Día y noche','Avisos'],
-  ['Texto','nieve','noche','Noche','Texto general'],['Texto','nieve','noche2','Noche','Texto sobre paneles'],['Link','cielo','noche','Noche','Links'],['Crear link','tinta','ambar','Noche','Botón principal'],['Link','cobalto','noche','Noche','Cobalto como texto'],['Acento','fosforo','noche','Noche','Naranja como texto']
+  ['Text','tinta','blanco','Day','General text'],['Link','cobalto','blanco','Day','Links'],['Create link','blanco','cobalto','Day','Primary button'],['Reveal','blanco','cobre','Day and night','Reveal button (large text)'],['Notice','tinta','ambar','Day and night','Notices'],
+  ['Text','nieve','noche','Night','General text'],['Text','nieve','noche2','Night','Text on panels'],['Link','cielo','noche','Night','Links'],['Create link','tinta','ambar','Night','Primary button'],['Link','cobalto','noche','Night','Cobalt as text'],['Accent','fosforo','noche','Night','Orange as text']
 ];
-document.querySelector('#contrast tbody').innerHTML=PAIRS.map(([l,t,b,th,u])=>{const r=ratio(C[t],C[b]);const ok=r>=4.5?'<span class="ok">pasa</span>':r>=3?'<span class="ok">solo grande</span>':'<span class="no">no pasa</span>';return `<tr><td><span class="chip" style="background:${C[b]};color:${C[t]}">${l}</span></td><td>${th}</td><td>${r.toFixed(1).replace('.',',')} · ${ok}</td><td>${u}</td></tr>`}).join('');
+document.querySelector('#contrast tbody').innerHTML=PAIRS.map(([l,t,b,th,u])=>{const r=ratio(C[t],C[b]);const ok=r>=4.5?'<span class="ok">passes</span>':r>=3?'<span class="ok">large only</span>':'<span class="no">fails</span>';return `<tr><td><span class="chip" style="background:${C[b]};color:${C[t]}">${l}</span></td><td>${th}</td><td>${r.toFixed(1)} · ${ok}</td><td>${u}</td></tr>`}).join('');
 
-/* Elecciones */
+/* Choices */
 let pick={};try{pick=JSON.parse(localStorage.getItem('fosforo-ideas-2')||'{}')}catch{}
 const out=document.getElementById('out'),notes=document.getElementById('notes');
-const LABEL={tema:'Tema',degrade:'Degradé',logo:'Logotipo'};
+const LABEL={tema:'Theme',degrade:'Gradient',logo:'Logotype'};
 function render(){
-  document.querySelectorAll('[data-q]').forEach(g=>g.querySelectorAll('.opt').forEach(o=>{const on=pick[g.dataset.q]===o.dataset.v;o.dataset.on=on;const b=o.querySelector('.row button');b.setAttribute('aria-pressed',on);b.textContent=on?'Elegida':'Elegir'}));
+  document.querySelectorAll('[data-q]').forEach(g=>g.querySelectorAll('.opt').forEach(o=>{const on=pick[g.dataset.q]===o.dataset.v;o.dataset.on=on;const b=o.querySelector('.row button');b.setAttribute('aria-pressed',on);b.textContent=on?'Chosen':'Choose'}));
   const lines=Object.keys(LABEL).filter(k=>pick[k]).map(k=>`${LABEL[k]}: ${pick[k]}`);
-  if(notes.value.trim())lines.push('Comentarios: '+notes.value.trim());
-  out.textContent=lines.length?lines.join('\n'):'Todavía no elegiste nada.';
+  if(notes.value.trim())lines.push('Comments: '+notes.value.trim());
+  out.textContent=lines.length?lines.join('\n'):'You have not chosen anything yet.';
 }
 document.querySelectorAll('[data-q]').forEach(g=>g.addEventListener('click',e=>{
   const b=e.target.closest('.row button');if(!b)return;
@@ -257,7 +257,7 @@ document.querySelectorAll('[data-q]').forEach(g=>g.addEventListener('click',e=>{
 notes.addEventListener('input',render);
 document.getElementById('copy').addEventListener('click',async()=>{
   const s=document.getElementById('copied');
-  try{await navigator.clipboard.writeText(out.textContent);s.textContent='Copiado.'}catch{s.textContent='No se pudo copiar: seleccioná el texto de arriba.'}
+  try{await navigator.clipboard.writeText(out.textContent);s.textContent='Copied.'}catch{s.textContent='Could not copy: select the text above.'}
 });
 render();
 }

@@ -40,7 +40,7 @@ const home = lang === "es" ? "/" : "/en/";
   const views = ["checking", "ready", "shown", "gone", "bad", "error"];
   const show = (v: string) => views.forEach((id) => ($(id).hidden = id !== v));
 
-  // El fragmento (id y clave) se lee y se borra de la barra y del historial (§2).
+  // The fragment (id and key) is read, then removed from the address bar and history (§2).
   const frag = parseFragment(location.hash);
   history.replaceState(null, "", location.pathname);
 
@@ -82,7 +82,7 @@ const home = lang === "es" ? "/" : "/en/";
       } catch {
         return show("bad");
       }
-      $("secret").textContent = text; // nunca como HTML (§5)
+      $("secret").textContent = text; // never as HTML (§5)
       show("shown");
     } catch {
       show("error");
@@ -95,7 +95,7 @@ const home = lang === "es" ? "/" : "/en/";
     try {
       await navigator.clipboard.writeText($("secret").textContent ?? "");
       $("copied").hidden = false;
-    } catch { /* el texto queda a la vista para copiarlo a mano */ }
+    } catch { /* the text stays visible so it can be copied by hand */ }
   });
 
   start();

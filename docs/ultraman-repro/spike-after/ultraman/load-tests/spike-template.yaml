@@ -1,5 +1,5 @@
 name: spike template
-description: "U8: el after recibe secret_id con {{secret_id}} explícito y le llega vacío"
+description: "U8: the after block gets an explicit secret_id of {{secret_id}} and receives it empty"
 before: { block: seed }
 after: { block: verify, with: { secret_id: "{{secret_id}}", expected: 1 } }
 scenarios:

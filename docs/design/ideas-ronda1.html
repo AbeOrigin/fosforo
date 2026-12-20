@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ideas de estilo Fósforo</title>
-<meta name="claude:search" content="Tablero de ideas de estilo para Fósforo, una app de secretos de un solo uso. Muestra la paleta medida de un afiche art déco de 1930, tres logotipos geométricos dibujados en SVG, texturas granuladas, tipografías y dos pantallas de ejemplo. Se elige una opción por sección y se copia el resumen.">
+<title>Fósforo style ideas</title>
+<meta name="claude:search" content="Board of style ideas for Fósforo, a one-time secrets app. It shows the measured palette of a 1930 art deco poster, three geometric logotypes drawn in SVG, grainy textures, typefaces and two sample screens. Pick one option per section and copy the summary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Spline+Sans+Mono:wght@400;700&family=Spline+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -46,14 +46,14 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--fosforo);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 
-/* Hero: el marco del afiche */
+/* Hero: the poster frame */
 .hero{background:var(--cancha);padding:clamp(10px,2vw,18px)}
 .hero .in{border:4px solid var(--fosforo);background:var(--papel);color:var(--tinta);padding:clamp(20px,4vw,48px);display:grid;gap:clamp(16px,3vw,32px);grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center}
 .hero .in p{color:#2B3438}
 .hero svg{width:100%;height:auto}
 @media(max-width:760px){.hero .in{grid-template-columns:1fr}}
 
-/* Paleta */
+/* Palette */
 .sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;margin-top:20px}
 .sw div{min-height:150px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;line-height:1.3}
 .sw b{font-size:17px}
@@ -63,16 +63,16 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 .ok{color:light-dark(#1F6B33,#9BD3A6);font-weight:700}.no{color:light-dark(#9B2F12,#FFB59A);font-weight:700}
 .scroll{overflow-x:auto}
 
-/* Texturas */
+/* Textures */
 .tx{min-height:170px;display:flex;align-items:flex-end;padding:14px;font-weight:700}
 
-/* Tipos */
+/* Types */
 .type .sample{background:var(--papel);color:var(--tinta);padding:16px}
 .type .sample h4{margin:0;font-size:30px;line-height:1.05}
 .type .sample p{font-size:16px;color:#2B3438}
 .type .sample code{display:block;margin-top:10px;font-size:17px;background:#C9D1D4;padding:8px 10px;overflow-wrap:anywhere}
 
-/* Pantallas */
+/* Screens */
 .screen{background:var(--cancha);padding:10px;color:var(--tinta)}
 .screen .in{border:3px solid var(--fosforo);background:var(--papel);padding:18px;min-height:380px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
 .screen .bar{display:flex;justify-content:space-between;align-items:center}
@@ -92,7 +92,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 .ball:hover{background:#8E5E35}
 .meta{position:relative;z-index:1;font-size:15px;background:var(--papel);padding:2px 6px;align-self:flex-start}
 
-/* Resumen */
+/* Summary */
 .sum{background:var(--tinta);color:var(--papel)}
 .sum pre{white-space:pre-wrap;font:16px/1.5 "Atkinson Hyperlegible Mono",monospace;background:#1A2328;padding:14px;margin:14px 0}
 .sum textarea{width:100%;min-height:90px;font:16px/1.5 inherit;font-family:inherit;padding:10px;border:2px solid var(--papel);background:#0E1418;color:var(--papel)}
@@ -110,90 +110,90 @@ label{font-weight:700;display:block;margin-bottom:6px}
       <div id="heroMark"></div>
     </div>
     <div>
-      <h1>Ideas de estilo</h1>
-      <p>Un fósforo se enciende una vez y se consume. Eso hace Fósforo con un secreto. Partimos del afiche de 1930: colores planos, letras armadas con figuras geométricas y el grano de una impresión litográfica.</p>
-      <p class="small">Elegí una opción en cada sección. Al final se arma un resumen para copiarme.</p>
+      <h1>Style ideas</h1>
+      <p>A match lights once and burns out. That is what Fósforo does with a secret. We start from the 1930 poster: flat colors, letters built from geometric shapes and the grain of a lithographic print.</p>
+      <p class="small">Pick one option in each section. At the end a summary is built for you to copy and send to me.</p>
     </div>
   </div>
 </header>
 
 <section class="band" id="paleta">
   <div class="wrap">
-    <h2>Paleta medida del afiche</h2>
-    <p class="lead">Los colores salen de contar los píxeles del afiche que mandaste, no de mirarlo. El papel es gris frío, no crema.</p>
+    <h2>Palette measured from the poster</h2>
+    <p class="lead">The colors come from counting the pixels of the poster you sent, not from eyeballing it. The paper is a cool gray, not cream.</p>
     <div class="sw g" style="--gr:.08" id="swatches"></div>
-    <div class="scroll"><table id="contrast"><thead><tr><th>Texto</th><th>Fondo</th><th>Contraste</th><th>Uso</th></tr></thead><tbody></tbody></table></div>
-    <p class="small">Mínimo para texto chico: 4,5. Para texto grande o bordes: 3. El naranja, el ámbar, el verde y el cobre no alcanzan como texto sobre papel: van como superficies, con tinta encima.</p>
+    <div class="scroll"><table id="contrast"><thead><tr><th>Text</th><th>Background</th><th>Contrast</th><th>Use</th></tr></thead><tbody></tbody></table></div>
+    <p class="small">Minimum for small text: 4.5. For large text or borders: 3. Orange, amber, green and copper do not reach it as text on paper: they go as surfaces, with ink on top.</p>
     <div class="grid" data-q="papel">
-      <div class="opt" data-v="Papel gris del afiche (#DEE3E5)"><div class="art g" style="--gr:.1;background:#DEE3E5;color:#010103">Papel gris</div><div class="row"><h3>Gris del afiche</h3><button>Elegir</button></div><p class="small">Fiel al original y lejos del crema que usan todas las apps.</p></div>
-      <div class="opt" data-v="Papel blanco (#FDFDFD)"><div class="art g" style="--gr:.1;background:#FDFDFD;color:#010103">Papel blanco</div><div class="row"><h3>Blanco</h3><button>Elegir</button></div><p class="small">Más neutro y limpio, pierde algo del afiche.</p></div>
+      <div class="opt" data-v="Gray poster paper (#DEE3E5)"><div class="art g" style="--gr:.1;background:#DEE3E5;color:#010103">Gray paper</div><div class="row"><h3>Poster gray</h3><button>Choose</button></div><p class="small">Faithful to the original and far from the cream every app uses.</p></div>
+      <div class="opt" data-v="White paper (#FDFDFD)"><div class="art g" style="--gr:.1;background:#FDFDFD;color:#010103">White paper</div><div class="row"><h3>White</h3><button>Choose</button></div><p class="small">More neutral and clean, loses some of the poster.</p></div>
     </div>
   </div>
 </section>
 
 <section class="band" id="logo" style="background:var(--panel)">
   <div class="wrap">
-    <h2>Logotipo</h2>
-    <p class="lead">Letras dibujadas a mano con rectángulos, arcos y cortes, como las del afiche. Solo para el nombre: el resto de la app usa una letra legible.</p>
+    <h2>Logotype</h2>
+    <p class="lead">Letters drawn by hand with rectangles, arcs and cuts, like the ones on the poster. Only for the name: the rest of the app uses a legible typeface.</p>
     <div class="grid" data-q="logo" id="logos"></div>
   </div>
 </section>
 
 <section class="band" id="textura">
   <div class="wrap">
-    <h2>Textura granulada</h2>
-    <p class="lead">Entiendo "grainy" como un grano fijo de impresión sobre colores planos o degradés suaves. Nunca encima del texto chico, para no perder lectura.</p>
+    <h2>Grainy texture</h2>
+    <p class="lead">I understand "grainy" as a fixed print grain over flat colors or soft gradients. Never on top of small text, so readability is not lost.</p>
     <div class="grid" data-q="textura" id="textures"></div>
   </div>
 </section>
 
 <section class="band" id="tipos" style="background:var(--panel)">
   <div class="wrap">
-    <h2>Letra para la interfaz</h2>
-    <p class="lead">Tiene que leerse perfecto y distinguir 0 de O y 1 de l, porque la gente copia contraseñas. Cada opción trae una monoespaciada para el secreto.</p>
+    <h2>Typeface for the interface</h2>
+    <p class="lead">It has to read perfectly and tell 0 from O and 1 from l, because people copy passwords. Each option comes with a monospace for the secret.</p>
     <div class="grid type" data-q="tipografia" id="types"></div>
   </div>
 </section>
 
 <section class="band" id="pantallas">
   <div class="wrap">
-    <h2>Cómo se vería</h2>
-    <p class="lead">Tres bocetos con la paleta, el logotipo C y el grano medio. El botón de revelar es la pelota de cobre del afiche: la cabeza del fósforo.</p>
+    <h2>How it would look</h2>
+    <p class="lead">Three sketches with the palette, logotype C and the medium grain. The reveal button is the copper ball from the poster: the match head.</p>
     <div class="grid" data-q="pantalla">
-      <div class="opt" data-v="Marco del afiche para crear"><div class="screen"><div class="in g" style="--gr:.1">
+      <div class="opt" data-v="Poster frame for create"><div class="screen"><div class="in g" style="--gr:.1">
         <div class="bar"><span class="mk" data-k="c"></span><span class="langs">es · en</span></div>
-        <label for="s1">Tu secreto</label>
+        <label for="s1">Your secret</label>
         <textarea id="s1" spellcheck="false">DB_PASSWORD=Ol0-l1Ix#29</textarea>
-        <div class="ctrls"><select id="s1r" aria-label="Lecturas"><option>1 lectura</option><option>3 lecturas</option></select><select id="s1e" aria-label="Vence"><option>Vence en 24 h</option><option>Vence en 1 h</option></select></div>
-        <button class="go">Crear link</button>
-        <p class="small" style="color:#3E4A50">Se cifra en tu navegador. Nadie más ve el texto.</p>
-      </div></div><div class="row"><h3>Marco: crear</h3><button>Elegir</button></div><p class="small">La pantalla de inicio enmarcada como el afiche.</p></div>
+        <div class="ctrls"><select id="s1r" aria-label="Reads"><option>1 read</option><option>3 reads</option></select><select id="s1e" aria-label="Expires"><option>Expires in 24 h</option><option>Expires in 1 h</option></select></div>
+        <button class="go">Create link</button>
+        <p class="small" style="color:#3E4A50">It is encrypted in your browser. No one else sees the text.</p>
+      </div></div><div class="row"><h3>Frame: create</h3><button>Choose</button></div><p class="small">The home screen framed like the poster.</p></div>
 
-      <div class="opt" data-v="Fósforo y pelota para revelar"><div class="screen"><div class="in g" style="--gr:.1">
+      <div class="opt" data-v="Match and ball for reveal"><div class="screen"><div class="in g" style="--gr:.1">
         <div class="bar"><span class="mk" data-k="c"></span><span class="langs">es · en</span></div>
-        <div class="reveal"><div class="stick"></div><button class="ball">Revelar</button></div>
-        <p class="meta">Se puede leer 1 vez. Vence en 23 h.</p>
-      </div></div><div class="row"><h3>Pelota: revelar</h3><button>Elegir</button></div><p class="small">El palo naranja del afiche cruza la página hasta la pelota.</p></div>
+        <div class="reveal"><div class="stick"></div><button class="ball">Reveal</button></div>
+        <p class="meta">Can be read 1 time. Expires in 23 h.</p>
+      </div></div><div class="row"><h3>Ball: reveal</h3><button>Choose</button></div><p class="small">The poster's orange stick crosses the page up to the ball.</p></div>
 
-      <div class="opt" data-v="Versión de noche"><div class="screen night"><div class="in">
+      <div class="opt" data-v="Night version"><div class="screen night"><div class="in">
         <div class="bar"><span class="mk" data-k="c" data-night="1"></span><span class="langs">es · en</span></div>
-        <label for="s3">Tu secreto</label>
+        <label for="s3">Your secret</label>
         <textarea id="s3" spellcheck="false">ghp_8f0Ol1Iq…</textarea>
-        <div class="ctrls"><select id="s3r" aria-label="Lecturas"><option>1 lectura</option></select><select id="s3e" aria-label="Vence"><option>Vence en 24 h</option></select></div>
-        <button class="go">Crear link</button>
-      </div></div><div class="row"><h3>Noche</h3><button>Elegir</button></div><p class="small">El tema oscuro: el mismo afiche, de noche.</p></div>
+        <div class="ctrls"><select id="s3r" aria-label="Reads"><option>1 read</option></select><select id="s3e" aria-label="Expires"><option>Expires in 24 h</option></select></div>
+        <button class="go">Create link</button>
+      </div></div><div class="row"><h3>Night</h3><button>Choose</button></div><p class="small">The dark theme: the same poster, at night.</p></div>
     </div>
-    <p class="small">Los secretos de los bocetos son de ejemplo.</p>
+    <p class="small">The secrets in the sketches are samples.</p>
   </div>
 </section>
 
 <section class="band sum" id="resumen">
   <div class="wrap">
-    <h2>Tu elección</h2>
-    <pre id="out">Todavía no elegiste nada.</pre>
-    <label for="notes">Comentarios</label>
-    <textarea id="notes" placeholder="Qué cambiarías, qué mezclarías…"></textarea>
-    <div class="row" style="margin-top:12px;justify-content:flex-start"><button class="copy" id="copy">Copiar resumen</button><span id="copied" class="small" style="color:var(--papel)" aria-live="polite"></span></div>
+    <h2>Your choice</h2>
+    <pre id="out">You have not chosen anything yet.</pre>
+    <label for="notes">Comments</label>
+    <textarea id="notes" placeholder="What would you change, what would you mix…"></textarea>
+    <div class="row" style="margin-top:12px;justify-content:flex-start"><button class="copy" id="copy">Copy summary</button><span id="copied" class="small" style="color:var(--papel)" aria-live="polite"></span></div>
   </div>
 </section>
 
@@ -201,7 +201,7 @@ label{font-weight:700;display:block;margin-bottom:6px}
 {
 const C={papel:'#DEE3E5',tinta:'#010103',blanco:'#FDFDFD',cancha:'#47A55E',canchaClaro:'#7DB67D',cobalto:'#0263A2',fosforo:'#ED913D',ambar:'#FAAF51',cobre:'#A36E40'};
 
-/* ---------- Logotipo: letras geométricas en SVG ---------- */
+/* ---------- Logotype: geometric letters in SVG ---------- */
 const W={F:60,O:90,S:70,R:70}, SEQ=['F','O','S','F','O','R','O'], GAP=14;
 function wordmark(kind,o={}){
   const ink=o.ink||C.tinta, acc=o.acc||C.fosforo, bronze=C.cobre;
@@ -241,49 +241,49 @@ function wordmark(kind,o={}){
     <g ${useCuts?`mask="url(#${id})"`:''}><g fill="none" stroke="${ink}" stroke-width="18" stroke-linecap="butt">${strokes}</g>${fills}</g>${extra}</svg>`;
 }
 const LOGOS=[
-  {k:'a',t:'A · Stencil',d:'Trazos gruesos parejos y cortes de esténcil, como "CAMPEONATO". La tilde es una astilla naranja.'},
-  {k:'b',t:'B · Contraste',d:'Verticales gruesas y horizontales finas, como "MUNDIAL". Sin cortes, más elegante.'},
-  {k:'c',t:'C · Fósforo encendido',d:'La Ó es la pelota de cobre y la tilde es el palo naranja que la toca: un fósforo.'}
+  {k:'a',t:'A · Stencil',d:'Even thick strokes and stencil cuts, like "CAMPEONATO". The accent is an orange splinter.'},
+  {k:'b',t:'B · Contrast',d:'Thick verticals and thin horizontals, like "MUNDIAL". No cuts, more elegant.'},
+  {k:'c',t:'C · Lit match',d:'The Ó is the copper ball and the accent is the orange stick touching it: a match.'}
 ];
-document.getElementById('logos').innerHTML=LOGOS.map(l=>`<div class="opt" data-v="Logotipo ${l.t}"><div class="art g" style="--gr:.08">${wordmark(l.k)}</div><div class="art" style="background:#13283B">${wordmark(l.k,{ink:'#E6EAEC'})}</div><div class="row"><h3>${l.t}</h3><button>Elegir</button></div><p class="small">${l.d}</p></div>`).join('');
+document.getElementById('logos').innerHTML=LOGOS.map(l=>`<div class="opt" data-v="Logotype ${l.t}"><div class="art g" style="--gr:.08">${wordmark(l.k)}</div><div class="art" style="background:#13283B">${wordmark(l.k,{ink:'#E6EAEC'})}</div><div class="row"><h3>${l.t}</h3><button>Choose</button></div><p class="small">${l.d}</p></div>`).join('');
 document.getElementById('heroMark').innerHTML=wordmark('c',{max:640});
 document.querySelectorAll('.mk').forEach(e=>e.innerHTML=wordmark(e.dataset.k,{max:130,ink:e.dataset.night?'#E6EAEC':C.tinta}));
 
-/* ---------- Paleta y contrastes ---------- */
-const SW=[['papel','Papel',C.papel,C.tinta,'Fondo'],['tinta','Tinta',C.tinta,C.papel,'Texto y logotipo'],['blanco','Blanco',C.blanco,C.tinta,'Campos de texto'],['cancha','Cancha',C.cancha,C.tinta,'Marco y éxito'],['canchaClaro','Cancha clara',C.canchaClaro,C.tinta,'Detalles'],['cobalto','Cobalto',C.cobalto,C.blanco,'Acción principal'],['fosforo','Fósforo',C.fosforo,C.tinta,'Acento y foco'],['ambar','Ámbar',C.ambar,C.tinta,'Avisos'],['cobre','Cobre',C.cobre,C.blanco,'Revelar']];
+/* ---------- Palette and contrasts ---------- */
+const SW=[['papel','Paper',C.papel,C.tinta,'Background'],['tinta','Ink',C.tinta,C.papel,'Text and logotype'],['blanco','White',C.blanco,C.tinta,'Text fields'],['cancha','Pitch green',C.cancha,C.tinta,'Frame and success'],['canchaClaro','Light pitch green',C.canchaClaro,C.tinta,'Details'],['cobalto','Cobalt',C.cobalto,C.blanco,'Primary action'],['fosforo','Match',C.fosforo,C.tinta,'Accent and focus'],['ambar','Amber',C.ambar,C.tinta,'Notices'],['cobre','Copper',C.cobre,C.blanco,'Reveal']];
 document.getElementById('swatches').innerHTML=SW.map(s=>`<div style="background:${s[2]};color:${s[3]}"><b>${s[1]}</b>${s[2]}<br>${s[4]}</div>`).join('');
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-const PAIRS=[['tinta','papel','Texto general'],['cobalto','papel','Links'],['blanco','cobalto','Botón principal'],['tinta','fosforo','Texto sobre naranja'],['tinta','cancha','Texto sobre verde'],['blanco','cobre','Botón revelar'],['tinta','ambar','Avisos'],['fosforo','papel','Naranja como texto'],['cancha','papel','Verde como texto'],['cobre','papel','Cobre como texto']];
+const PAIRS=[['tinta','papel','General text'],['cobalto','papel','Links'],['blanco','cobalto','Primary button'],['tinta','fosforo','Text on orange'],['tinta','cancha','Text on green'],['blanco','cobre','Reveal button'],['tinta','ambar','Notices'],['fosforo','papel','Orange as text'],['cancha','papel','Green as text'],['cobre','papel','Copper as text']];
 const nm=Object.fromEntries(SW.map(s=>[s[0],s[1]]));
-document.querySelector('#contrast tbody').innerHTML=PAIRS.map(([t,b,u])=>{const r=ratio(C[t],C[b]);const ok=r>=4.5?'<span class="ok">pasa</span>':r>=3?'<span class="ok">solo grande</span>':'<span class="no">no pasa</span>';return `<tr><td><span class="chip" style="background:${C[b]};color:${C[t]}">${nm[t]}</span></td><td>${nm[b]}</td><td>${r.toFixed(1).replace('.',',')} · ${ok}</td><td>${u}</td></tr>`}).join('');
+document.querySelector('#contrast tbody').innerHTML=PAIRS.map(([t,b,u])=>{const r=ratio(C[t],C[b]);const ok=r>=4.5?'<span class="ok">passes</span>':r>=3?'<span class="ok">large only</span>':'<span class="no">fails</span>';return `<tr><td><span class="chip" style="background:${C[b]};color:${C[t]}">${nm[t]}</span></td><td>${nm[b]}</td><td>${r.toFixed(1)} · ${ok}</td><td>${u}</td></tr>`}).join('');
 
-/* ---------- Texturas ---------- */
+/* ---------- Textures ---------- */
 const TX=[
-  {t:"Sutil",gr:.07,bg:C.cancha,c:C.tinta,d:'Apenas se nota de cerca. Lo más prolijo.'},
-  {t:"Impresión",gr:.15,bg:C.fosforo,c:C.tinta,d:'Como una litografía: se ve el grano sin ensuciar.'},
-  {t:"Fuerte",gr:.3,bg:C.cobalto,c:C.blanco,d:'Grano marcado, más artesanal. Solo en superficies grandes.'},
-  {t:"Degradé con grano",gr:.25,bg:`radial-gradient(120% 90% at 20% 15%, ${C.ambar}, ${C.fosforo} 40%, ${C.cobalto} 100%)`,c:C.blanco,d:'El estilo de Dribbble: degradé suave entre colores del afiche, con grano.'}
+  {t:"Subtle",gr:.07,bg:C.cancha,c:C.tinta,d:'Barely noticeable up close. The tidiest.'},
+  {t:"Print",gr:.15,bg:C.fosforo,c:C.tinta,d:'Like a lithograph: the grain shows without making a mess.'},
+  {t:"Strong",gr:.3,bg:C.cobalto,c:C.blanco,d:'Pronounced grain, more handcrafted. Only on large surfaces.'},
+  {t:"Grainy gradient",gr:.25,bg:`radial-gradient(120% 90% at 20% 15%, ${C.ambar}, ${C.fosforo} 40%, ${C.cobalto} 100%)`,c:C.blanco,d:'The Dribbble style: a soft gradient between poster colors, with grain.'}
 ];
-document.getElementById('textures').innerHTML=TX.map(x=>`<div class="opt" data-v="Textura ${x.t}"><div class="tx g" style="--gr:${x.gr};background:${x.bg};color:${x.c}">${x.t}</div><div class="row"><h3>${x.t}</h3><button>Elegir</button></div><p class="small">${x.d}</p></div>`).join('');
+document.getElementById('textures').innerHTML=TX.map(x=>`<div class="opt" data-v="Texture ${x.t}"><div class="tx g" style="--gr:${x.gr};background:${x.bg};color:${x.c}">${x.t}</div><div class="row"><h3>${x.t}</h3><button>Choose</button></div><p class="small">${x.d}</p></div>`).join('');
 
-/* ---------- Tipografías ---------- */
+/* ---------- Typefaces ---------- */
 const TY=[
-  {t:'A · Atkinson Hyperlegible',f:'"Atkinson Hyperlegible Next"',m:'"Atkinson Hyperlegible Mono"',d:'Diseñada por el Braille Institute para baja visión. Cada letra se distingue de las parecidas.'},
-  {t:'B · Archivo + JetBrains Mono',f:'Archivo',m:'"JetBrains Mono"',d:'Archivo es de Omnibus-Type, de Buenos Aires: grotesca con ancho variable, del Río de la Plata como el afiche.'},
-  {t:'C · Spline Sans',f:'"Spline Sans"',m:'"Spline Sans Mono"',d:'Más redonda y moderna. Su mono hace juego.'}
+  {t:'A · Atkinson Hyperlegible',f:'"Atkinson Hyperlegible Next"',m:'"Atkinson Hyperlegible Mono"',d:'Designed by the Braille Institute for low vision. Every letter is distinguishable from lookalikes.'},
+  {t:'B · Archivo + JetBrains Mono',f:'Archivo',m:'"JetBrains Mono"',d:'Archivo is by Omnibus-Type, from Buenos Aires: a grotesque with variable width, from the Río de la Plata like the poster.'},
+  {t:'C · Spline Sans',f:'"Spline Sans"',m:'"Spline Sans Mono"',d:'Rounder and more modern. Its mono matches.'}
 ];
-document.getElementById('types').innerHTML=TY.map(y=>`<div class="opt" data-v="Tipografía ${y.t}"><div class="sample" style="font-family:${y.f},system-ui,sans-serif"><h4>Tu secreto, una sola vez</h4><p>Se cifra en tu navegador. El link se puede abrir una vez y después desaparece. ¿Listo para compartirlo?</p><code style="font-family:${y.m},monospace">0O 1lI| rn m · Ol0-l1Ix#29</code></div><div class="row"><h3>${y.t}</h3><button>Elegir</button></div><p class="small">${y.d}</p></div>`).join('');
+document.getElementById('types').innerHTML=TY.map(y=>`<div class="opt" data-v="Typeface ${y.t}"><div class="sample" style="font-family:${y.f},system-ui,sans-serif"><h4>Your secret, just once</h4><p>It is encrypted in your browser. The link can be opened once and then it disappears. Ready to share it?</p><code style="font-family:${y.m},monospace">0O 1lI| rn m · Ol0-l1Ix#29</code></div><div class="row"><h3>${y.t}</h3><button>Choose</button></div><p class="small">${y.d}</p></div>`).join('');
 
-/* ---------- Elecciones ---------- */
+/* ---------- Choices ---------- */
 let pick={};try{pick=JSON.parse(localStorage.getItem('fosforo-ideas')||'{}')}catch{}
 const out=document.getElementById('out'), notes=document.getElementById('notes');
-const LABEL={papel:'Papel',logo:'Logotipo',textura:'Textura',tipografia:'Letra',pantalla:'Pantalla'};
+const LABEL={papel:'Paper',logo:'Logotype',textura:'Texture',tipografia:'Typeface',pantalla:'Screen'};
 function render(){
-  document.querySelectorAll('[data-q]').forEach(g=>g.querySelectorAll('.opt').forEach(o=>{const on=pick[g.dataset.q]===o.dataset.v;o.dataset.on=on;const b=o.querySelector('.row button');b.setAttribute('aria-pressed',on);b.textContent=on?'Elegida':'Elegir'}));
+  document.querySelectorAll('[data-q]').forEach(g=>g.querySelectorAll('.opt').forEach(o=>{const on=pick[g.dataset.q]===o.dataset.v;o.dataset.on=on;const b=o.querySelector('.row button');b.setAttribute('aria-pressed',on);b.textContent=on?'Chosen':'Choose'}));
   const lines=Object.keys(LABEL).filter(k=>pick[k]).map(k=>`${LABEL[k]}: ${pick[k]}`);
-  if(notes.value.trim())lines.push('Comentarios: '+notes.value.trim());
-  out.textContent=lines.length?lines.join('\n'):'Todavía no elegiste nada.';
+  if(notes.value.trim())lines.push('Comments: '+notes.value.trim());
+  out.textContent=lines.length?lines.join('\n'):'You have not chosen anything yet.';
 }
 document.querySelectorAll('[data-q]').forEach(g=>g.addEventListener('click',e=>{
   const b=e.target.closest('.row button');if(!b)return;
@@ -295,7 +295,7 @@ document.querySelectorAll('[data-q]').forEach(g=>g.addEventListener('click',e=>{
 notes.addEventListener('input',render);
 document.getElementById('copy').addEventListener('click',async()=>{
   const s=document.getElementById('copied');
-  try{await navigator.clipboard.writeText(out.textContent);s.textContent='Copiado.'}catch{s.textContent='No se pudo copiar: seleccioná el texto de arriba.'}
+  try{await navigator.clipboard.writeText(out.textContent);s.textContent='Copied.'}catch{s.textContent='Could not copy: select the text above.'}
 });
 render();
 }

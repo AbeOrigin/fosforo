@@ -1,4 +1,4 @@
-// Textos de la interfaz en español e inglés.
+// UI strings in Spanish and English. The Spanish copy is user-facing and stays in Spanish.
 export type Lang = "es" | "en";
 
 export const t = {

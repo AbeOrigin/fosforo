@@ -1,5 +1,5 @@
-/* Tokens del design system Fósforo (docs/design/ds/project/tokens.json).
-   Noche es el tema por defecto; Día se elige con data-theme="dia" en <html>. */
+/* Fósforo design-system tokens (docs/design/ds/project/tokens.json).
+   Night is the default theme; day is selected with data-theme="dia" on <html>. */
 :root {
   color-scheme: dark;
   --bg: #0B1A28;
@@ -53,7 +53,7 @@ body {
   display: flex;
   flex-direction: column;
 }
-/* El grano: fijo, sobre el degradé, debajo de los paneles. */
+/* Grain: fixed, above the gradient, below the panels. */
 body::before {
   content: "";
   position: fixed;
@@ -135,7 +135,7 @@ button:disabled { opacity: .6; cursor: progress; }
 }
 .notice { background: var(--exito); color: #010103; font-weight: 700; padding: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; }
 
-/* Revelar: la cabeza del fósforo. */
+/* Reveal: the match head. */
 .match { position: relative; display: grid; place-items: center; min-height: 280px; overflow: hidden; margin: 0 calc(-1 * var(--space-6)) var(--space-4); }
 .match::before {
   content: "";
@@ -167,7 +167,7 @@ button:disabled { opacity: .6; cursor: progress; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .small-btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); border: 2px solid var(--line); background: var(--panel); }
 
-/* --- Crear: el formulario como parte del afiche --- */
+/* --- Create: the form as part of the poster --- */
 .poster-title {
   font-size: clamp(40px, 8vw, 64px);
   line-height: .98;
@@ -176,7 +176,7 @@ button:disabled { opacity: .6; cursor: progress; }
   margin: var(--space-4) 0 var(--space-6);
   color: var(--ink);
 }
-/* La tarjeta: plana, con un bloque de color corrido detrás (registro de imprenta) y la regla naranja del afiche arriba. */
+/* The card: flat, with an offset color block behind it (misregistered print) and the poster's orange rule on top. */
 .card {
   position: relative;
   border-top: 6px solid var(--fosforo);
@@ -196,7 +196,7 @@ button:disabled { opacity: .6; cursor: progress; }
   margin-bottom: 12px;
   padding: 0;
 }
-/* Cada paso numerado lleva una cabeza de fósforo. */
+/* Each numbered step gets a match head. */
 .n {
   flex: none;
   display: grid;
@@ -225,7 +225,7 @@ button:disabled { opacity: .6; cursor: progress; }
 .chip input:checked + span { background: var(--fosforo); border-color: var(--fosforo); color: #010103; }
 .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 .error { background: var(--field); border-left: 0; padding: var(--space-2) 0; font-weight: 700; }
-/* Crear link: el palo del fósforo cruza el botón hasta la cabeza. */
+/* Create link: a match head at the end of the button. */
 .strike { position: relative; min-height: 56px; font-size: 18px; overflow: hidden; }
 .strike::after {
   content: "";
@@ -238,7 +238,7 @@ button:disabled { opacity: .6; cursor: progress; }
   border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #E7A160, var(--cabeza) 60%, #6E4824);
 }
-/* Celular: el bloque corrido más chico para no comerse el ancho. */
+/* Phones: a smaller offset block so it does not eat the width. */
 @media (max-width: 480px) {
   .card { box-shadow: 8px 8px 0 var(--llama-borde); margin-right: 8px; padding: var(--space-4); }
   .poster-title { margin-top: var(--space-2); }

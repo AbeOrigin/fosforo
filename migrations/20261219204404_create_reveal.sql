@@ -1,10 +1,10 @@
--- create_secret y reveal_secret: versión mínima para que la página funcione.
--- Provisoria: la Fase 2 agrega los CHECK de la §5, storage_usage y fija las firmas.
--- Los topes del modo anónimo (lecturas, TTL, tamaño) los valida hoy el SSR.
+-- create_secret and reveal_secret: minimal version so the web page works.
+-- Provisional: phase 2 adds the §5 CHECKs and storage_usage, and settles the signatures.
+-- Anonymous-mode limits (reads, TTL, size) are validated by the SSR for now.
 
 create extension if not exists pgcrypto schema extensions;
 
--- ID de 128 bits en base64url (22 caracteres), generado en la base (§5, phase0-findings §0.4).
+-- 128-bit ID in base64url (22 characters), generated in the database (§5, phase0-findings §0.4).
 create function public.create_secret(p_ciphertext text, p_iv text, p_reads int, p_ttl_seconds int)
 returns text
 language plpgsql
@@ -22,7 +22,7 @@ begin
 end;
 $$;
 
--- Consumo atómico (§4.3): el UPDATE toma el lock de fila; la última lectura borra la fila.
+-- Atomic consumption (§4.3): the UPDATE takes the row lock; the last read deletes the row.
 create function public.reveal_secret(p_id text)
 returns table (ciphertext text, iv text)
 language plpgsql

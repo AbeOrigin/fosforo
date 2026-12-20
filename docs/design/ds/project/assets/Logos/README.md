@@ -1,8 +1,8 @@
 # Logos
 
-El logotipo de Fósforo en sus dos versiones. La Ó es la cabeza del fósforo (degradé de llama) y la tilde es el palo (`fosforo`, #ED913D).
+The Fósforo logotype in its two versions. The Ó is the match head (flame gradient) and the accent is the stick (`fosforo`, #ED913D).
 
-- `fosforo-noche.svg`: trazos #E6EAEC (`ink` de noche), sobre `bg` de noche o sobre el degradé.
-- `fosforo-dia.svg`: trazos #010103 (`ink` de día), sobre `bg` de día.
+- `fosforo-noche.svg`: #E6EAEC strokes (night `ink`), on night `bg` or on the gradient.
+- `fosforo-dia.svg`: #010103 strokes (day `ink`), on day `bg`.
 
-Ancho mínimo 120px. Espacio libre: 40px (`space-10`) o la altura de una letra.
+Minimum width 120px. Clear space: 40px (`space-10`) or the height of a letter.

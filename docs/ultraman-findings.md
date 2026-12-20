@@ -1,119 +1,119 @@
-# Hallazgos sobre Ultraman
+# Ultraman findings
 
-Lo que Fósforo quiso probar con Ultraman y no pudo, o pudo solo con un rodeo. Cada hallazgo tiene qué
-se quería probar, qué faltó y el workaround que se usó. Versiones probadas: **1.11.0**, y repetido
-con **1.12.0** el 19/12/2026, con el mismo resultado (CLI de la app de escritorio).
+What Fósforo tried to test with Ultraman and couldn't, or could only with a workaround. Each finding has what
+we wanted to test, what was missing and the workaround used. Versions tested: **1.11.0**, repeated
+with **1.12.0** on 2026-12-19 with the same result (desktop app CLI).
 
-| # | Área | Resumen | Estado |
+| # | Area | Summary | Status |
 |---|---|---|---|
-| U1 | Checks | No hay assert de status contra un conjunto (200 **o** 410) | abierto |
-| U2 | Load | No hay thresholds por código de status: no se puede exigir "exactamente un 2xx, cero 5xx" | abierto |
-| U3 | Load | El reporte agrupa los códigos por clase (2xx, 4xx), no por código exacto | abierto |
-| U4 | Load | Una etapa `rate` arranca en rampa desde 0 y la doc no lo dice | abierto |
-| U5 | Load | El veredicto dice "sin errores" con 95 `requestErrors` | abierto |
-| U6 | Instalación | El CLI que queda en el PATH no se actualiza con la app | abierto |
-| U7 | Load | Un assert que falla en el bloque `after` no hace fallar la corrida | abierto |
-| U8 | Load | En `after.with`, `{{secret_id}}` (export del `before`) llega vacío | abierto |
+| U1 | Checks | No status assert against a set (200 **or** 410) | open |
+| U2 | Load | No thresholds per status code: you can't require "exactly one 2xx, zero 5xx" | open |
+| U3 | Load | The report groups codes by class (2xx, 4xx), not by exact code | open |
+| U4 | Load | A `rate` stage ramps up from 0 and the docs don't say so | open |
+| U5 | Load | The verdict says "without errors" with 95 `requestErrors` | open |
+| U6 | Installation | The CLI left on the PATH is not updated with the app | open |
+| U7 | Load | A failing assert in the `after` block does not fail the run | open |
+| U8 | Load | In `after.with`, `{{secret_id}}` (an export of `before`) arrives empty | open |
 
-Repro autónomo de U1, U2, U5, U7 y U8 (servidor Node sin dependencias, sin Amplify):
+Standalone repro of U1, U2, U5, U7 and U8 (dependency-free Node server, no Amplify):
 [`ultraman-repro/spike-after/`](ultraman-repro/spike-after/README.md).
 
 ---
 
-### U1 — Assert de status contra un conjunto
+### U1 — Status assert against a set
 
-- **Qué se quería probar:** en el spike, cada reveal tiene que dar 200 o 410, y cualquier otra cosa
-  (sobre todo un 5xx) tiene que hacer fallar la iteración.
-- **Qué faltó:** `assert: status` solo acepta `equals:` con un valor. No hay `in: [200, 410]`, ni
-  `lessThan` sobre el status.
-- **Workaround:** el paso de reveal va sin assert de status. Así un 5xx **no** falla la iteración, y el
-  spike con 5xx terminaría en verde (ver U2).
+- **What we wanted to test:** in the spike, every reveal must return 200 or 410, and anything else
+  (especially a 5xx) must fail the iteration.
+- **What was missing:** `assert: status` only accepts `equals:` with a single value. There is no `in: [200, 410]`, nor
+  `lessThan` on the status.
+- **Workaround:** the reveal step has no status assert. This way a 5xx does **not** fail the iteration, and the
+  spike with 5xx would end green (see U2).
 
-### U2 — Thresholds por código de status
+### U2 — Thresholds per status code
 
-- **Qué se quería probar:** la invariante del spec (§4.3): 100 reveals simultáneos sobre un secreto de
-  1 lectura dan exactamente un 200, el resto 410 y cero 5xx, y la corrida falla si no.
-- **Qué faltó:** los thresholds son `p50/p95/p99/max`, `errors`, `failedIterations`, `minRps`, `apdex`,
-  `maxWait`, `streamErrors` y `steps`. Ninguno mira los códigos. El reporte sí los trae por paso
-  (`steps[].codes`, por ejemplo `{"2xx":1,"4xx":95,"5xx":0}`), pero no se pueden usar para pasar o fallar.
-- **Workaround:** leer el reporte de `--json` en el CI y fallar con un script de una línea, o contar en
-  la tabla `reveal_audit` (`count = 1`), como prevé el spec.
-- **Propuesta:** `thresholds: { steps: { reveal: { codes: { 2xx: { equals: 1 }, 5xx: 0 } } } }`.
+- **What we wanted to test:** the spec invariant (§4.3): 100 simultaneous reveals on a 1-read secret give exactly
+  one 200, the rest 410 and zero 5xx, and the run fails otherwise.
+- **What was missing:** the thresholds are `p50/p95/p99/max`, `errors`, `failedIterations`, `minRps`, `apdex`,
+  `maxWait`, `streamErrors` and `steps`. None of them looks at codes. The report does include them per step
+  (`steps[].codes`, for example `{"2xx":1,"4xx":95,"5xx":0}`), but they can't be used to pass or fail.
+- **Workaround:** read the `--json` report in CI and fail with a one-line script, or count in the
+  `reveal_audit` table (`count = 1`), as the spec foresees.
+- **Proposal:** `thresholds: { steps: { reveal: { codes: { 2xx: { equals: 1 }, 5xx: 0 } } } }`.
 
-### U3 — Códigos por clase y no exactos
+### U3 — Codes by class, not exact
 
-- **Qué se quería probar:** distinguir en el spike un 410 (ya consumido) de un 429 (rate limit), que
-  significan cosas opuestas para la prueba.
-- **Qué faltó:** `codes` agrupa en `2xx/3xx/4xx/5xx/error`. Un 429 se cuenta como un 410.
-- **Workaround:** en `TEST_MODE`, apagar el rate limit de consumo (decisión D2 del plan), para que el
-  único 4xx posible sea el 410.
+- **What we wanted to test:** tell apart, in the spike, a 410 (already consumed) from a 429 (rate limit), which
+  mean opposite things for the test.
+- **What was missing:** `codes` groups into `2xx/3xx/4xx/5xx/error`. A 429 is counted as a 410.
+- **Workaround:** in `TEST_MODE`, turn off the consume rate limit (decision D2 of the plan), so the
+  only possible 4xx is the 410.
 
-### U4 — La etapa `rate` arranca en rampa
+### U4 — The `rate` stage ramps up
 
-- **Qué se quería probar:** 100 llegadas en 1 segundo.
-- **Qué pasó:**
-  - `stages: [{ rate: 100, for: 1s }]` dio **53** iteraciones. La etapa sube desde 0, igual que una de `users`.
-  - Con `[{ rate: 100, for: 0s }, { rate: 100, for: 1s }]` dio 96 o 97, todavía no 100.
-  - La referencia dice "rate: N iterations per second" y no aclara que hay rampa.
-- **Workaround:** una etapa de `0s` para saltar a la tasa. El conteo exacto no importa para la invariante,
-  porque se mide "un 2xx" sobre las N que salieron.
-- **Propuesta:** documentar la rampa, o tener una forma de mandar "exactamente N, todas juntas"
+- **What we wanted to test:** 100 arrivals in 1 second.
+- **What happened:**
+  - `stages: [{ rate: 100, for: 1s }]` gave **53** iterations. The stage ramps up from 0, just like a `users` one.
+  - With `[{ rate: 100, for: 0s }, { rate: 100, for: 1s }]` it gave 96 or 97, still not 100.
+  - The reference says "rate: N iterations per second" and doesn't mention the ramp.
+- **Workaround:** a `0s` stage to jump to the rate. The exact count doesn't matter for the invariant,
+  because what is measured is "one 2xx" out of the N that went out.
+- **Proposal:** document the ramp, or provide a way to send "exactly N, all at once"
   (`iterations: 100, at: once`).
 
-### U5 — "Sin errores" con 95 `requestErrors`
+### U5 — "Without errors" with 95 `requestErrors`
 
-- **Qué pasó:** el reporte del spike trae `requestErrors: 95` y `failedIterations: 0`, y el veredicto dice
-  "…without errors". Los 4xx cuentan como errores de request pero no como errores del veredicto.
-- **Por qué importa:** quien lee solo el veredicto no se entera de que hubo 95 respuestas 4xx. Acá eso era
-  lo esperado, pero en otra prueba podría ser el problema.
-- **Propuesta:** que el veredicto mencione los 4xx y 5xx aunque no hayan fallado iteraciones, o un
-  threshold `requestErrors`.
+- **What happened:** the spike report has `requestErrors: 95` and `failedIterations: 0`, and the verdict says
+  "…without errors". 4xx responses count as request errors but not as verdict errors.
+- **Why it matters:** someone who reads only the verdict doesn't find out there were 95 4xx responses. Here that was
+  expected, but in another test it could be the problem.
+- **Proposal:** have the verdict mention 4xx and 5xx even when no iterations failed, or add a
+  `requestErrors` threshold.
 
-### U6 — El CLI del PATH se queda viejo
+### U6 — The PATH CLI goes stale
 
-- **Qué pasó:**
-  - `ultraman` en el PATH es `%LOCALAPPDATA%\ultraman-cli\ultraman.cmd`, versión **1.1.1** (del 15/11).
-  - La app de escritorio está en **1.11.0** y trae su propio CLI: `node %LOCALAPPDATA%\Ultraman\bin\ultraman.js`.
-  - En "Agregar o quitar programas" la app figura como 1.6.0.
-  - Después de actualizar la app a 1.12.0, el CLI del PATH sigue en 1.1.1 y "Agregar o quitar
-    programas" sigue diciendo 1.6.0.
-- **Por qué importa:** los pipelines locales corrían con una versión vieja sin que nadie se diera cuenta.
-- **Workaround:** llamar al `bin/ultraman.js` de la app.
-- **Propuesta:** que el updater actualice o reemplace el CLI del PATH, o que avise si hay uno viejo, y
-  que actualice el `DisplayVersion`.
+- **What happened:**
+  - `ultraman` on the PATH is `%LOCALAPPDATA%\ultraman-cli\ultraman.cmd`, version **1.1.1** (from 15/11).
+  - The desktop app is at **1.11.0** and ships its own CLI: `node %LOCALAPPDATA%\Ultraman\bin\ultraman.js`.
+  - In "Add or remove programs" the app shows as 1.6.0.
+  - After updating the app to 1.12.0, the PATH CLI is still at 1.1.1 and "Add or remove
+    programs" still says 1.6.0.
+- **Why it matters:** local pipelines were running on an old version without anyone noticing.
+- **Workaround:** call the app's `bin/ultraman.js`.
+- **Proposal:** have the updater update or replace the PATH CLI, or warn if an old one exists, and
+  update the `DisplayVersion`.
 
-### U7 — Un assert que falla en el `after` no hace fallar la corrida
+### U7 — A failing assert in `after` does not fail the run
 
-- **Qué se quería probar:** sacarle a Ultraman la cuenta de los códigos (U1 a U3) y que la haga el
-  servidor. Cada reveal exitoso se anota en una tabla de auditoría (el `reveal_audit` del spec), y un bloque
-  `after` del load test pregunta cuántos hubo y exige `reveals == 1` y que la fila no exista.
-- **Qué pasó:**
-  - El `after` corre, consulta y evalúa bien: con la cuenta correcta pasa.
-  - Con `expected: 2` el assert falla ("expected 2, got 1") y aparece en `steps[]` del reporte
-    `--json` con `failed: 1`.
-  - Pero **el código de salida es 0**, el veredicto es `holds` y el JUnit dice `failures="0"`. En el CI la
-    prueba saldría en verde.
-- **Workaround:** el mismo script de una línea de U2, que lee del `--json` los pasos con `failed > 0`.
-  O, sin el `after`: crear el secreto aparte, pasarle el id al load con `--input secret_id=…`, y verificar
-  con un pipeline común (`ultraman run verify --input secret_id=…`), cuyos asserts sí cambian el código de salida.
-- **Propuesta:** que un assert fallido en `before` o `after` falle la corrida (exit 1) y salga en el JUnit.
+- **What we wanted to test:** take the counting of codes away from Ultraman (U1 to U3) and let the server
+  do it. Each successful reveal is recorded in an audit table (the spec's `reveal_audit`), and a load test `after`
+  block asks how many there were and requires `reveals == 1` and that the row doesn't exist.
+- **What happened:**
+  - The `after` runs, queries and evaluates fine: with the right count it passes.
+  - With `expected: 2` the assert fails ("expected 2, got 1") and appears in `steps[]` of the
+    `--json` report with `failed: 1`.
+  - But **the exit code is 0**, the verdict is `holds` and the JUnit says `failures="0"`. In CI the
+    test would come out green.
+- **Workaround:** the same one-line script as U2, which reads from the `--json` the steps with `failed > 0`.
+  Or, without the `after`: create the secret separately, pass the id to the load test with `--input secret_id=…`, and verify
+  with a regular pipeline (`ultraman run verify --input secret_id=…`), whose asserts do change the exit code.
+- **Proposal:** a failed assert in `before` or `after` should fail the run (exit 1) and show up in the JUnit.
 
-### U8 — `{{secret_id}}` vacío en `after.with`
+### U8 — Empty `{{secret_id}}` in `after.with`
 
-- **Qué pasó:**
-  - Con `after: { block: verify, with: { secret_id: "{{secret_id}}", expected: 1 } }`, el bloque recibió un
-    id vacío y contó 0 reveals.
-  - Sin pasarlo (`with: { expected: 1 }`), el `after` recibe solo el `secret_id` que exportó el `before`, y anda.
-- **Por qué importa:** lo natural es escribirlo explícito, y así falla sin avisar: el template se resuelve
-  a vacío en vez de dar error. Sumado a U7, la verificación queda rota y en verde.
-- **Workaround:** no pasar en `with` los exports del `before`, porque llegan solos.
-- **Propuesta:** resolver `{{…}}` en `after.with` con los exports del `before`, o dar error cuando un
-  template de `with` no tiene valor.
+- **What happened:**
+  - With `after: { block: verify, with: { secret_id: "{{secret_id}}", expected: 1 } }`, the block received an
+    empty id and counted 0 reveals.
+  - Without passing it (`with: { expected: 1 }`), the `after` receives only the `secret_id` exported by `before`, and it works.
+- **Why it matters:** the natural thing is to write it explicitly, and it then fails silently: the template resolves
+  to empty instead of raising an error. Combined with U7, the verification ends up broken and green.
+- **Workaround:** don't pass `before` exports in `with`, since they arrive on their own.
+- **Proposal:** resolve `{{…}}` in `after.with` with the `before` exports, or raise an error when a
+  `with` template has no value.
 
 ---
 
-## Lo que funcionó bien
+## What worked well
 
-- Un bloque `before` exporta `secret_id`, y el escenario lo usa como input. El seed por test anda.
-- El reporte por paso con `codes` deja ver la invariante del spike aunque no se pueda exigir (U2).
-- Que la publishable key vaya en el env es válido: no es un secreto.
+- A `before` block exports `secret_id`, and the scenario uses it as input. The per-test seed works.
+- The per-step report with `codes` lets you see the spike invariant even though you can't enforce it (U2).
+- Putting the publishable key in the env is fine: it isn't a secret.

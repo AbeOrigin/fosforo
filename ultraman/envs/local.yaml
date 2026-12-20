@@ -1,2 +1,2 @@
-# La app Astro que levanta `aws amplifygen3 local run`.
+# The Astro app started by `aws amplifygen3 local run`.
 app: http://localhost:4321

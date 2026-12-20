@@ -1,5 +1,5 @@
-// Tema Noche (por defecto) o Día. Se carga sin defer en <head> para fijar el tema antes de pintar.
-// Archivo propio: la CSP no permite scripts inline.
+// Night theme (default) or day. Loaded without defer in <head> to set the theme before first paint.
+// Separate file: the CSP does not allow inline scripts.
 (function () {
   var root = document.documentElement;
   var saved = null;

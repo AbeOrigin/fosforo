@@ -1,3 +1,3 @@
-# Texturas
+# Textures
 
-`grano.svg`: ruido fijo de 240×240 px que se repite como fondo. Va sobre el degradé llama en una capa `::after`, con `opacity: var(--grain)` y `mix-blend-mode: overlay`. Nunca encima de paneles con texto, y nunca animado. La app lo sirve como archivo propio, porque la CSP bloquea los `data:`.
+`grano.svg`: fixed 240×240 px noise tiled as a background. It sits over the flame gradient in a `::after` layer, with `opacity: var(--grain)` and `mix-blend-mode: overlay`. Never on top of panels with text, and never animated. The app serves it as its own file, because the CSP blocks `data:` URIs.

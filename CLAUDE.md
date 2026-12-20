@@ -1,97 +1,98 @@
 # CLAUDE.md — Fósforo
 
-> Nombre provisorio: **Fósforo** (alternativa: **Ultrahush**). Disponibilidad al 19/12/2026:
-> `fosforo.dev` libre, org GitHub `fosforo-app` libre, npm `fosforo` libre.
-> `ultrahush.dev` / `.app`, npm y GitHub `ultrahush` libres. Confirmar antes de publicar.
+> Provisional name: **Fósforo** (alternative: **Ultrahush**). Availability as of 2026-12-19:
+> `fosforo.dev` free, GitHub org `fosforo-app` free, npm `fosforo` free.
+> `ultrahush.dev` / `.app`, npm and GitHub `ultrahush` free. Confirm before publishing.
 
-## Qué es
+## What it is
 
-Bóveda de secretos efímeros zero-knowledge, open source, sobre **AWS Amplify Gen 3**.
-Cifrado AES-256-GCM 100 % en el navegador; el servidor solo guarda ciphertext + iv.
-La clave viaja únicamente en el fragmento de la URL.
+Zero-knowledge ephemeral secrets vault, open source, on **AWS Amplify Gen 3**.
+AES-256-GCM encryption 100 % in the browser; the server only stores ciphertext + iv.
+The key travels only in the URL fragment.
 
-## Para qué existe (leer antes de decidir nada)
+## Why it exists (read before deciding anything)
 
-1. **Banco de pruebas real para Ultraman** (https://ultraman-app.github.io/), la herramienta
-   de testing de APIs del equipo (requests, pipelines, load tests, CLI, MCP, GitHub Action).
-   El objetivo principal es descubrir dónde Ultraman necesita mejoras (UI, CLI, MCP, pipelines).
-   Ultraman NO es parte del código de la app: es la herramienta con la que se la prueba.
-2. Aprender Amplify Gen 3 operando una app real en el **plan Basic ($0)**, lista para pasar a
-   Pro ($20) sin rediseñar.
+1. **Real test bench for Ultraman** (https://ultraman-app.github.io/), the team's API testing
+   tool (requests, pipelines, load tests, CLI, MCP, GitHub Action).
+   The main goal is to discover where Ultraman needs improvements (UI, CLI, MCP, pipelines).
+   Ultraman is NOT part of the app's code: it is the tool used to test it.
+2. Learn Amplify Gen 3 by operating a real app on the **Basic plan ($0)**, ready to move to
+   Pro ($20) without a redesign.
 
-Cuando encuentres algo que Ultraman no puede expresar o verificar, anotalo en
-`docs/ultraman-findings.md` (qué se quería probar, qué faltó, workaround usado). Ese archivo
-es un entregable tan importante como la app.
+When you find something Ultraman cannot express or verify, write it down in
+`docs/ultraman-findings.md` (what you wanted to test, what was missing, workaround used). That file
+is as important a deliverable as the app.
 
-## Restricciones duras
+## Hard constraints
 
-- Sin dependencias de plataformas que impongan reglas (lección de un proyecto anterior bloqueado
-  por Meta). Herramientas de infraestructura (AWS, GitHub) están bien; APIs de terceros que
-  puedan cortarnos, no.
-- Todo debe entrar en Amplify Basic. No conectar S3, Route 53, EC2 ni otros servicios pagos.
-- Sin moderación manual de contenido.
-- Nada de secretos estáticos con privilegios globales.
+- No dependencies on platforms that impose rules (lesson from a previous project blocked
+  by Meta). Infrastructure tools (AWS, GitHub) are fine; third-party APIs that
+  could cut us off are not.
+- Everything must fit in Amplify Basic. Do not connect S3, Route 53, EC2 or other paid services.
+- No manual content moderation.
+- No static secrets with global privileges.
 
-## Amplify Gen 3: hechos verificados (dic. 2026)
+## Amplify Gen 3: verified facts (Dec. 2026)
 
-- Lanzado en re:Invent el 30/11/2026. CLI: `aws amplifygen3` (dentro de AWS CLI v2).
-  **No mezclar con sintaxis de Gen 2 (`ampx`, Cognito, DynamoDB, AppSync) ni de Supabase.**
-- Stack: hosting + CDN, PostgreSQL serverless, Better Auth (Cognito opcional), Data API estilo
-  PostgREST.
-- Todo el código servidor corre en **Node.js 24**, en **una sola función de cómputo**.
-  Adaptadores SSR: Next.js, Nuxt, Astro, SvelteKit; adaptador Node genérico para cualquier server HTTP.
-- Admite respuestas en streaming. **No** hay WebSockets, cron, funciones sueltas, storage propio,
-  SDKs móviles ni salida a CDK.
-- Backend local con Docker/Finch y mismas migraciones que la nube. Cada rama de Git tiene su
-  backend (base, usuarios y claves propios). Entornos por defecto: `preview` y `production`.
-- Regiones: us-east-1, us-east-2, us-west-2, eu-west-1, eu-west-2, eu-north-1, ap-south-1,
-  ap-southeast-2, ap-northeast-1. Usar **us-east-1**.
-- Deploy por Git solo GitHub/GitLab.
+- Launched at re:Invent on 2026-11-30. CLI: `aws amplifygen3` (inside AWS CLI v2).
+  **Do not mix with Gen 2 syntax (`ampx`, Cognito, DynamoDB, AppSync) or Supabase syntax.**
+- Stack: hosting + CDN, serverless PostgreSQL, Better Auth (Cognito optional), PostgREST-style
+  Data API.
+- All server code runs on **Node.js 24**, in **a single compute function**.
+  SSR adapters: Next.js, Nuxt, Astro, SvelteKit; generic Node adapter for any HTTP server.
+- Supports streaming responses. There are **no** WebSockets, cron, standalone functions, own storage,
+  mobile SDKs or CDK escape hatch.
+- Local backend with Docker/Finch and the same migrations as the cloud. Each Git branch has its own
+  backend (its own database, users and keys). Default environments: `preview` and `production`.
+- Regions: us-east-1, us-east-2, us-west-2, eu-west-1, eu-west-2, eu-north-1, ap-south-1,
+  ap-southeast-2, ap-northeast-1. Use **us-east-1**.
+- Git deploys only from GitHub/GitLab.
 
-### Plan Basic ($0/mes) — límites que condicionan el diseño
+### Basic plan ($0/month) — limits that shape the design
 
-| Recurso | Basic |
+| Resource | Basic |
 |---|---|
-| Cómputo (incluye builds) | 5 vCPU-hora, 400 GB-hora de memoria |
-| Requests CDN | 1 millón |
-| Transferencia | 100 GB |
-| Backend | 100 BCU-hora por backend, autoescala hasta 1 BCU |
-| Base de datos | 2 GB-mes por cuenta, **1 GiB máximo por rama** |
-| Apps / entornos por app / backends | 25 / 2 / 2 |
+| Compute (includes builds) | 5 vCPU-hours, 400 GB-hours of memory |
+| CDN requests | 1 million |
+| Transfer | 100 GB |
+| Backend | 100 BCU-hours per backend, autoscales up to 1 BCU |
+| Database | 2 GB-month per account, **1 GiB maximum per branch** |
+| Apps / environments per app / backends | 25 / 2 / 2 |
 
-- Overage no existe en Basic: al pasarse, **se pausa**, no cobra.
-- Al pasar 1 M requests o 100 GB, **el sitio deja de servirse** hasta el próximo ciclo.
-- Backend inactivo 5 min → duerme (despierta en segundos, BCU no se mide dormido).
-- Backend sin uso **7 días → pausado**; un request no lo despierta: `aws amplifygen3 backend resume`.
-- Una rama que llega a 1 GiB **pausa el backend** y el reset mensual no lo libera. **No se puede reanudar**:
-  solo borrando la rama (se pierden los datos) o pasando a Pro. Sin aviso previo. (Verificado, ver
+- There is no overage on Basic: when you go over, **it pauses**, it does not charge.
+- Past 1 M requests or 100 GB, **the site stops being served** until the next cycle.
+- Backend idle for 5 min → sleeps (wakes in seconds, BCU not metered while asleep).
+- Backend unused for **7 days → paused**; a request does not wake it: `aws amplifygen3 backend resume`.
+- A branch that reaches 1 GiB **pauses the backend** and the monthly reset does not free it. **It cannot be resumed**:
+  only by deleting the branch (data is lost) or moving to Pro. No prior warning. (Verified, see
   `docs/phase0-findings.md` §0.7.)
-- Basic no tiene web ACLs ni reglas de firewall propias (rate limiting, geobloqueo): eso es Pro.
-- CloudWatch Logs se factura aparte por encima de 5 GB/mes: retención corta, logging mínimo.
+- Basic has no web ACLs or own firewall rules (rate limiting, geoblocking): that is Pro.
+- CloudWatch Logs are billed separately above 5 GB/month: short retention, minimal logging.
 
-## Stack del proyecto
+## Project stack
 
-- Astro en modo SSR con el adaptador de Amplify Gen 3. Mínimo JS en el cliente.
-- PostgreSQL con migraciones SQL versionadas, RLS y funciones `SECURITY DEFINER`.
-- Interfaz bilingüe español / inglés desde la v1.
-- Tests de API con Ultraman (`/ultraman`), tests unitarios del módulo de cifrado.
+- Astro in SSR mode with the Amplify Gen 3 adapter. Minimal client-side JS.
+- PostgreSQL with versioned SQL migrations, RLS and `SECURITY DEFINER` functions.
+- Bilingual Spanish / English interface from v1.
+- API tests with Ultraman (`/ultraman`), unit tests for the encryption module.
 
-## Cómo trabajar
+## How to work
 
-1. **Empezar por la Fase 0 de `docs/SPEC.md`.** Inspeccionar la salida real de
-   `aws amplifygen3 local init --type fullstack` y los tipos en `node_modules/@aws-amplifygen3/*`
-   antes de escribir código. Registrar los resultados en `docs/phase0-findings.md`.
-2. Toda lógica de datos crítica (crear, estado, consumir, quemar, validar API key, purgar) vive en
-   funciones SQL; el SSR solo valida, limita y llama.
-3. Cada endpoint nuevo llega con su pipeline de Ultraman en el mismo PR.
-4. Cargas y concurrencia: siempre contra el entorno local. En la nube, solo la prueba chica manual.
-5. Marcar como "sin verificar" cualquier suposición sobre Amplify Gen 3 que no se haya comprobado.
+1. **Start with Phase 0 of `docs/SPEC.md`.** Inspect the real output of
+   `aws amplifygen3 local init --type fullstack` and the types in `node_modules/@aws-amplifygen3/*`
+   before writing code. Record the results in `docs/phase0-findings.md`.
+2. All critical data logic (create, status, consume, burn, validate API key, purge) lives in
+   SQL functions; the SSR only validates, limits and calls.
+3. Every new endpoint ships with its Ultraman pipeline in the same PR.
+4. Load and concurrency: always against the local environment. In the cloud, only the small manual test.
+5. Mark any assumption about Amplify Gen 3 that has not been checked as "unverified".
+6. Everything published to GitHub (code, comments, docs, commits, PRs, issues) is written in English. The user-facing Spanish UI strings in `src/i18n.ts` are the exception.
 
-## Comandos
+## Commands
 
 ```bash
-aws amplifygen3 local init --type fullstack   # una vez
-aws amplifygen3 local run                      # backend + dev server local
-aws amplifygen3 deploy -e preview              # deploy a preview
-aws amplifygen3 backend resume                 # reactivar backend pausado
+aws amplifygen3 local init --type fullstack   # once
+aws amplifygen3 local run                      # backend + local dev server
+aws amplifygen3 deploy -e preview              # deploy to preview
+aws amplifygen3 backend resume                 # reactivate paused backend
 ```

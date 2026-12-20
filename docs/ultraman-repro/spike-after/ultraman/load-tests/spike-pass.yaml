@@ -1,5 +1,5 @@
 name: spike pass
-description: "caso correcto: el after exige 1 reveal y hay 1"
+description: "correct case: the after block expects 1 reveal and there is 1"
 before: { block: seed }
 after: { block: verify, with: { expected: 1 } }
 scenarios:
